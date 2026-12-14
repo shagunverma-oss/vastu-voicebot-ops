@@ -1,0 +1,43 @@
+bot: legacy_bucketx
+note: >
+  The live Bucket X bot (Risk-X post bounce, Dec 2026). Rules read from the
+  12 Dec 2026 report sent to Vastu: within a day the most useful result wins
+  (a real answer beats "Disconnected Early", which beats "No Response");
+  the same result twice -> the longer call.
+best_of_day: priority
+tie: longest
+priority:
+- death_case
+- loan_closed
+- already_paid
+- ptp
+- will_pay_now
+- wrong_phone_number
+- will_not_pay
+- dispute
+- medical_issue
+- disbursement_related_issue
+- abused
+- human_callback
+- call_back
+- non_committal
+- left_message
+- call_disconnected
+- no_response
+- na
+positive: [ptp, will_pay_now, already_paid]
+flags: [ptp_date]
+followups: {death_case: dnc, human_callback: callback, call_back: callback}
+# Labels used in this bot's report (they differ from the shared ones).
+labels:
+  ptp: PTP
+  call_disconnected: Disconnected Early
+  left_message: Message Left with Relative
+  wrong_phone_number: Wrong Number
+  dispute: Loan Dispute
+  will_not_pay: Refused to Pay
+  call_back: Call Back Requested
+  human_callback: Human Callback Requested
+  abused: Abusive Customer
+  disbursement_related_issue: Disbursement Issue
+  non_committal: Non-Committal

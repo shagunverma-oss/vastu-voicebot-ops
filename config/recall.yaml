@@ -1,0 +1,20 @@
+# Who drops out of the next call list after earlier calls (the "Files for Sarvam" step).
+# From the Nov-Dec 2026 handover rules (01_Knowledge_Base/04_Dispositions_and_Hierarchies.md).
+#
+# Every bot: a death case is never called again (it goes on the do-not-call list).
+#
+# Per call type, one of:
+#   keep:  only these outcomes are called again; any other outcome this month drops the loan
+#   drop:  these outcomes drop the loan for the rest of the month; anything else is called again
+# promise_codes: a promise drops the loan until its promised date. A promise with no date,
+#   or whose date has come, is called again.
+# Outcomes count only for the same call type, this calendar month, before the call date.
+
+legacy_bucketx:
+  keep: [not_answered, call_disconnected, no_response, na, non_committal, call_back, left_message]
+  promise_codes: [ptp]
+
+legacy_predue:
+  drop: [will_maintain_balance, already_maintain_balance, future_ptp, promised_to_pay,
+         will_not_maintain_balance, refused_to_pay, dispute, foreclosure, medical_issue,
+         loan_cancelled, abused, death_case]

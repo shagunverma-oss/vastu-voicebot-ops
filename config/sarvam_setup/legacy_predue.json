@@ -1,0 +1,60 @@
+{
+  "phone_number": {
+    "column_name": "Customer contact no.",
+    "formatting_functions": []
+  },
+  "app_overrides": {
+    "initial_language_name": {
+      "column_name": "LANGUAGE",
+      "required": false,
+      "formatting_functions": [
+        {
+          "name": "string_capitalize",
+          "params": {}
+        }
+      ]
+    }
+  },
+  "app_variables": {
+    "autopay": {
+      "column_name": "Autopay",
+      "required": false,
+      "formatting_functions": []
+    },
+    "customer_name": {
+      "column_name": "Customer Name",
+      "required": false,
+      "formatting_functions": []
+    },
+    "emi_amount": {
+      "column_name": "EMI amt",
+      "required": false,
+      "formatting_functions": []
+    },
+    "emi_due_date": {
+      "column_name": "Due_date",
+      "required": false,
+      "formatting_functions": []
+    },
+    "initial_language": {
+      "column_name": "LANGUAGE",
+      "required": false,
+      "formatting_functions": []
+    },
+    "lender_name": {
+      "column_name": "Lender Name",
+      "required": false,
+      "formatting_functions": []
+    },
+    "loan_account_number": {
+      "column_name": "Loanappno",
+      "required": false,
+      "formatting_functions": []
+    },
+    "loan_type": {
+      "column_name": "Loan Type",
+      "required": false,
+      "formatting_functions": []
+    }
+  }
+}

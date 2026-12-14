@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block body %}
+<h1>Reports</h1>
+<p class="sub">Make the end-of-day report in 3 steps: the call list you sent, the Call results, then download.</p>
+
+<div class="card">
+ <h2><span class="pill good" style="margin-right:8px">Step 1 of 3</span> Start a new report</h2>
+ <form method="post" action="/reports/new" enctype="multipart/form-data">
+  <label>Which call?</label>
+  <select name="bot" required>{% for k, name in call_types %}<option value="{{k}}" {{ 'selected' if k == bot }}>{{name}}</option>{% endfor %}</select>
+  <label>Call date</label>
+  <input type="date" name="call_date" value="{{ today }}" required>
+  <label>Call list we used for the calls (CSV or Excel)</label>
+  <input type="file" name="file" accept=".csv,.xlsx" required>
+  <p><button>Upload call list</button></p>
+ </form>
+</div>
+
+<div class="card">
+ <h2>Past reports</h2>
+ {% if runs %}
+ <table>
+  <tr><th>Report</th><th>Call dates</th><th>Customers</th><th>Connected</th><th>Status</th><th></th></tr>
+  {% for r in runs %}
+  <tr>
+   <td><a href="/reports/{{ r.run.id }}">{{ r.run.title }}</a></td>
+   <td>{{ r.dates }}</td>
+   <td>{{ "{:,}".format(r.run.summary.get('loans', r.loans)) }}</td>
+   <td>{% if r.run.summary %}{{ "{:,}".format(r.run.summary['connected']) }}{% else %}-{% endif %}</td>
+   <td>{% if r.run.status == 'ready' %}<span class="pill good">Ready</span>{% else %}<span class="pill warning">Waiting for Call results</span>{% endif %}</td>
+   <td>{% if r.run.report_file_id %}<a class="btn light" href="/reports/{{ r.run.id }}/download">Download</a>
+       {% else %}<a class="btn light" href="/reports/{{ r.run.id }}">Continue</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+ </table>
+ {% else %}<p class="note">No reports yet. Start one above.</p>{% endif %}
+</div>
+{% endblock %}

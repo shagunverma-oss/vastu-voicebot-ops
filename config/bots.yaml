@@ -1,0 +1,128 @@
+# Bot registry (PLAN.md 0.2). One entry per Sarvam bot.
+# committed_version: null means the bot is still a draft in Sarvam. The launch
+# step (Phase 3) refuses any bot whose committed_version is null.
+
+# Live production agents. The dashboard must never touch these.
+# Any bot below that points at one of these IDs fails the test suite.
+live_agent_ids:
+  - Updated-Tes-8a41e181-dc51   # live pre-due
+  - Representat-7e4da22e-c407   # live representation
+  - Bucket-X-Ca-b004ee39-b703   # live Bucket X (Risk-X post bounce) calling
+  - Bucket-X-PT-d9d68bad-7d95   # live Bucket X promise follow-up
+
+shared_columns:
+  required: [phone, name, emi_amount, due_date, loan_no,
+             ptp_count_month, last_ptp_dates, ptp_allowed, ptp_max_date]
+  optional: [language, state, autopay, lender_name, loan_type]
+
+bots:
+  predue:
+    name: Pre-Due reminder             # plain name shown on the dashboard
+    stage_label: Pre-Due
+    agent_name: Pre-Due Calling - 5th Dec Test
+    agent_id: Pre-Due-Cal-dd4693fe-5c83
+    committed_version: null
+    cohort_config: predue.json
+    extra_required: []
+    nudge_ids: [1, 2, 9, 10, 11, 12, 20]
+    retries: 0                 # hard rule: pre-due 0 retries, nearest cohort only
+    active: true
+
+  prerep_1a:
+    name: Risk-X A (before re-presentation)             # plain name shown on the dashboard
+    stage_label: 1A Pre-Representation
+    agent_name: Representation Calling - 10th Dec Test
+    agent_id: Representat-3945ea62-46b9
+    committed_version: null
+    cohort_config: prerep_1a.json
+    extra_required: [representation_date]
+    nudge_ids: [3, 9, 10, 11, 12, 20]
+    retries: null              # not set yet
+    active: true
+
+  postrep_1b:
+    name: Risk-X B (after re-presentation)             # plain name shown on the dashboard
+    stage_label: 1B Post-Representation
+    agent_name: Post-Representation Calling - Dec Test
+    agent_id: Post-Repres-a1cd43b5-9c46
+    committed_version: null
+    cohort_config: postrep_1b.json
+    extra_required: [representation_date]
+    nudge_ids: [4, 5, 9, 10, 11, 12, 20]
+    retries: null
+    active: true
+
+  charges_1c:
+    name: Risk-X C (charges)             # plain name shown on the dashboard
+    stage_label: 1C Repeat Bounce Charges
+    agent_name: Repeat Bounce Charges - Dec Test
+    agent_id: Repeat-Boun-83ccd475-a3c9
+    committed_version: null
+    cohort_config: charges_1c.json
+    extra_required: [representation_date, total_charges, waiver_amount]
+    nudge_ids: [6, 7, 8, 11, 12, 20]
+    retries: null
+    active: true
+
+  dpd_prebounce:
+    name: Overdue customers (before presentation)             # plain name shown on the dashboard
+    stage_label: 2A / 3A DPD Pre-Bounce
+    agent_name: DPD Pre-Bounce Calling - Dec Test
+    agent_id: DPD-Pre-Bou-c82d2896-3376
+    committed_version: null
+    cohort_config: dpd_prebounce.json
+    extra_required: [segment, overdue_emis, total_overdue]
+    # Here Due_date carries the cycle PRESENTATION date.
+    nudge_ids: [9, 11, 12, 13, 17, 20]
+    retries: null
+    active: true
+
+  dpd_overdue:
+    name: Legal, field visit and overdue reminders             # plain name shown on the dashboard
+    stage_label: 2B / 3B DPD Overdue
+    agent_name: DPD Overdue Calling - Dec Test
+    agent_id: DPD-Overdue-41303987-c1ce
+    committed_version: null
+    cohort_config: dpd_overdue.json
+    extra_required: [segment, cycle_status, overdue_emis, total_overdue,
+                     total_charges, message_stage]
+    nudge_ids: [5, 9, 10, 11, 12, 14, 15, 16, 18, 19, 20]
+    retries: null
+    active: true
+    report: {extra_columns: [segment, message_stage]}
+
+  ptp_followup:
+    name: Promise follow-up             # plain name shown on the dashboard
+    stage_label: Promise follow-up
+    agent_name: Promise Follow-up Calling - Dec Test
+    agent_id: TBD-ptp-followup   # placeholder until the test agent exists in Sarvam (never the live Bucket-X-PT agent)
+    committed_version: null
+    cohort_config: ptp_followup.json
+    extra_required: [existing_ptp_date, ptp_type, push_ask]
+    nudge_ids: [9, 10, 11, 12, 20]
+    retries: null
+    active: true
+
+# Read-only bots: their exports can be ingested for reports and regression
+# tests, but they never get uploads and no action is ever taken on them.
+legacy_bots:
+  legacy_predue:
+    name: Pre-Due (old bot)             # plain name shown on the dashboard
+    stage_label: Pre-Due (old live bot)
+    agent_name: Updated Testing Pre-Due Voice-Bot
+    agent_id: Updated-Tes-8a41e181-dc51
+    disposition_config: legacy_predue
+    cohort_config: legacy_predue.json
+    # The Aug-Nov 2026 report layout, kept so October reports rebuild exactly.
+    report: {title: PDM Calling EOD Report, pivot_sheet: PDM Sheet Pivot, final_sheet: Final PDM Sheet,
+             layout: legacy}
+
+  legacy_bucketx:
+    name: Bucket X (Risk-X post bounce)             # plain name shown on the dashboard
+    stage_label: Bucket X (Risk-X post bounce)
+    agent_name: Bucket X Calling
+    agent_id: Bucket-X-Ca-b004ee39-b703
+    disposition_config: legacy_bucketx
+    cohort_config: legacy_bucketx.json
+    report: {title: Bucket X Calling EOD Report, pivot_sheet: Bucket X Sheet Pivot,
+             final_sheet: Final Bucket X Sheet, list_name: Risk-X Post Bounce}

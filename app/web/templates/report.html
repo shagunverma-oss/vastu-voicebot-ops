@@ -1,0 +1,82 @@
+{% extends "base.html" %}{% block body %}
+<p class="note"><a href="/reports">&larr; All reports</a></p>
+<h1>{{ run.title }}</h1>
+<p class="sub">{% if days %}Call {{ 'date' if days|length == 1 else 'dates' }}: {{ dates }}{% endif %}</p>
+
+<div class="steps">
+ <div class="step {{ 'done' if step > 1 else 'now' }}">
+  <h2><span class="num">{{ '&#10003;'|safe if step > 1 else 1 }}</span>Call list we sent</h2>
+  {% for d in days %}<p style="margin:2px 0">{{ d.call_date.strftime('%d %b') }}: <b>{{ files[d.call_list_file_id] }}</b><br>
+   <span class="note">{{ "{:,}".format(d.loans) }} customers</span></p>{% endfor %}
+ </div>
+
+ <div class="step {{ 'done' if step > 2 else ('now' if step == 2 else 'later') }}">
+  <h2><span class="num">{{ '&#10003;'|safe if step > 2 else 2 }}</span>Call results</h2>
+  {% for d in days if d.results_file_id %}<p style="margin:2px 0">{{ d.call_date.strftime('%d %b') }}: <b>{{ files[d.results_file_id] }}</b><br>
+   <span class="note">{{ "{:,}".format(d.calls) }} call attempts</span></p>{% endfor %}
+  {% if step == 2 %}
+  {% if sarvam_on %}
+  <form method="post" action="/reports/{{ run.id }}/results-from-sarvam">
+   <input type="hidden" name="call_date" value="{{ waiting.call_date.isoformat() }}">
+   <p><button>Get call results</button></p>
+   <p class="note">Reads the {{ waiting.call_date.strftime('%d %b') }} calls straight from the calling platform. It only reads: it can't start or change a campaign.
+   Wait 15 minutes after the last call so every call is in.</p>
+  </form>
+  <p class="note" style="margin-top:10px">Or upload the file yourself:</p>
+  {% endif %}
+  <form method="post" action="/reports/{{ run.id }}/results" enctype="multipart/form-data">
+   <input type="hidden" name="call_date" value="{{ waiting.call_date.isoformat() }}">
+   <label>Results file for {{ waiting.call_date.strftime('%d %b') }}</label>
+   <input type="file" name="file" accept=".csv,.xlsx" required>
+   <p class="note">On the calling platform: open the campaign, then download the <b>unified report</b> CSV.
+   Wait 15 minutes after the last call so every call is in it.</p>
+   <p><button>Upload results</button></p>
+  </form>
+  {% endif %}
+ </div>
+
+ <div class="step {{ 'now done' if run.report_file_id else 'later' }}">
+  <h2><span class="num">{{ '&#10003;'|safe if run.status == 'ready' else 3 }}</span>Report</h2>
+  {% if run.report_file_id %}
+   <p><a class="btn big" href="/reports/{{ run.id }}/download">Download report</a></p>
+   <p class="note">{{ report_name }}{% if run.status != 'ready' %}<br>Has the days with results so far.{% endif %}</p>
+  {% else %}<p class="note">Ready after step 2.</p>{% endif %}
+ </div>
+</div>
+
+{% if run.notes %}
+<div class="tip"><b>Good to know</b><ul>{% for n in run.notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+{% if s %}
+<div class="card">
+ <h2>Results</h2>
+ <div class="stat"><b>{{ "{:,}".format(s.loans) }}</b><span>Customers</span></div>
+ <div class="stat"><b>{{ "{:,}".format(s.connected) }}</b><span>Connected ({{ pct(s.connected, s.loans) }})</span></div>
+ <div class="stat"><b>{{ "{:,}".format(s.not_connected) }}</b><span>Not connected</span></div>
+ <div class="stat"><b>{{ "{:,}".format(s.ptp) }}</b><span>Promised to pay (PTP)</span></div>
+ {% for name, n in highlights %}<div class="stat"><b>{{ "{:,}".format(n) }}</b><span>{{ name }}</span></div>{% endfor %}
+ {% for name, n in s.requests.items() %}<div class="stat"><b>{{ "{:,}".format(n) }}</b><span>{{ name }}</span></div>{% endfor %}
+ {% if s.best_codes %}
+ <details style="margin-top:8px"><summary>All results for connected customers</summary>
+  <table style="max-width:480px;margin-top:8px">{% for name, n in best_codes %}<tr><td>{{ name }}</td><td>{{ "{:,}".format(n) }}</td></tr>{% endfor %}</table>
+ </details>{% endif %}
+</div>
+{% endif %}
+
+{% if show_scripts %}<div class="card">
+ <p style="margin:0">Script used: {% if script %}<b>{{ script_name }} v{{ script.version }}</b> <span class="pill {{ 'good' if script.status == 'approved' else 'grey' }}">{{ statuses[script.status] }}</span>
+ {% else %}<span class="note">No script uploaded for this call yet. <a href="/scripts">Add one on the Scripts page.</a></span>{% endif %}</p>
+</div>{% endif %}
+
+<div class="card">
+ <details {{ 'open' if open_add }}><summary>Add another call day to this report</summary>
+  <form method="post" action="/reports/{{ run.id }}/call-list" enctype="multipart/form-data">
+   <label>Call date</label><input type="date" name="call_date" value="{{ next_date }}" required>
+   <label>Call list we used for the calls that day</label><input type="file" name="file" accept=".csv,.xlsx" required>
+   <p class="note">Uploading a call list for a day already in this report replaces it; upload that day's results again after.</p>
+   <p><button class="light">Upload call list</button></p>
+  </form>
+ </details>
+</div>
+{% endblock %}

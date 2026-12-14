@@ -1,0 +1,96 @@
+{
+  "_status": "PROVISIONAL - written from PLAN.md 0.2. Replace with the real Cohort Configs/dpd_prebounce JSON when available.",
+  "bot": "dpd_prebounce",
+  "columns": [
+    {
+      "header": "Loanappno",
+      "source": "loan_no",
+      "required": true
+    },
+    {
+      "header": "EMI amt",
+      "source": "emi_amount",
+      "required": true,
+      "type": "money"
+    },
+    {
+      "header": "Due_date",
+      "source": "due_date",
+      "required": true,
+      "type": "speech_date"
+    },
+    {
+      "header": "State",
+      "source": "state",
+      "required": false
+    },
+    {
+      "header": "LANGUAGE",
+      "source": "language",
+      "required": false
+    },
+    {
+      "header": "Customer Name",
+      "source": "name",
+      "required": true
+    },
+    {
+      "header": "Customer contact no.",
+      "source": "phone",
+      "required": true,
+      "type": "phone"
+    },
+    {
+      "header": "Autopay",
+      "source": "autopay",
+      "required": false
+    },
+    {
+      "header": "Lender Name",
+      "source": "lender_name",
+      "required": false
+    },
+    {
+      "header": "Loan Type",
+      "source": "loan_type",
+      "required": false
+    },
+    {
+      "header": "ptp_count_month",
+      "source": "ptp_count_month",
+      "required": true
+    },
+    {
+      "header": "last_ptp_dates",
+      "source": "last_ptp_dates",
+      "required": true
+    },
+    {
+      "header": "ptp_allowed",
+      "source": "ptp_allowed",
+      "required": true
+    },
+    {
+      "header": "ptp_max_date",
+      "source": "ptp_max_date",
+      "required": true,
+      "type": "speech_date"
+    },
+    {
+      "header": "segment",
+      "source": "segment",
+      "required": true
+    },
+    {
+      "header": "overdue_emis",
+      "source": "overdue_emis",
+      "required": true
+    },
+    {
+      "header": "total_overdue",
+      "source": "total_overdue",
+      "required": true,
+      "type": "money"
+    }
+  ]
+}

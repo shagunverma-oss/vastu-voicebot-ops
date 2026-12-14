@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block body %}
+<h1>Scripts</h1>
+<p class="sub">Keep the latest script for each call here. Upload a new version whenever the wording changes,
+and mark it when it goes to Vastu and when Vastu approves it. Reports show which version was in use.
+<br>Uploading here does not change the bot on the calling platform.</p>
+
+{% for t in types %}
+<div class="card" id="{{ t.key }}">
+ <h2>{{ t.name }}</h2>
+ {% if t.latest %}
+  <p style="margin:0 0 8px">Latest: <b>v{{ t.latest.version }}</b> &middot; {{ t.file_names[t.latest.id] }}
+   <span class="pill {{ 'good' if t.latest.status == 'approved' else ('warning' if t.latest.status == 'sent' else 'grey') }}">{{ statuses[t.latest.status] }}</span>
+   <span class="note">&middot; uploaded {{ t.latest.uploaded_at.strftime('%d %b %Y') }}{% if t.latest.note %} &middot; {{ t.latest.note }}{% endif %}</span></p>
+  <p style="margin:0 0 10px">
+   <a class="btn light" href="/scripts/{{ t.latest.id }}/download">Download</a>
+   <form method="post" action="/scripts/{{ t.latest.id }}/status" style="display:inline">
+    <select name="status" style="min-width:0">{% for k, v in statuses.items() %}<option value="{{k}}" {{ 'selected' if k == t.latest.status }}>{{v}}</option>{% endfor %}</select>
+    <button class="light">Save status</button>
+   </form>
+  </p>
+ {% else %}<p class="note" style="margin:0 0 10px">No script uploaded yet.</p>{% endif %}
+
+ <details {{ 'open' if not t.latest }}><summary>Upload {{ 'a new version' if t.latest else 'the script' }}</summary>
+  <form method="post" action="/scripts/upload" enctype="multipart/form-data">
+   <input type="hidden" name="call_type" value="{{ t.key }}">
+   <label>Script file (PDF, Word, text or Excel)</label><input type="file" name="file" required>
+   <label>What changed? (optional)</label><input type="text" name="note" placeholder="e.g. C4 updated: charges paid separately">
+   <p><button>Upload script</button></p>
+  </form>
+ </details>
+
+ {% if t.older %}
+ <details style="margin-top:8px"><summary>Older versions ({{ t.older|length }})</summary>
+  <table style="margin-top:8px">
+   <tr><th>Version</th><th>File</th><th>Status</th><th>Uploaded</th><th>Note</th><th></th></tr>
+   {% for v in t.older %}<tr><td>v{{ v.version }}</td><td>{{ t.file_names[v.id] }}</td><td>{{ statuses[v.status] }}</td>
+    <td>{{ v.uploaded_at.strftime('%d %b %Y') }}</td><td>{{ v.note }}</td><td><a href="/scripts/{{ v.id }}/download">Download</a></td></tr>{% endfor %}
+  </table>
+ </details>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

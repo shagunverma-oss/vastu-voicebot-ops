@@ -1,0 +1,57 @@
+# Column names seen in files from Vastu and the ops team, per field the bots use.
+# Case, spaces, dots, underscores and dashes are ignored when matching
+# ("Phone No." = "phone_no" = "PHONE NO"). Add a name here when a new file
+# layout appears; a column matched on the screen is also remembered per layout.
+loan_no:      [Loanappno, PROSPECTCODE, Prospect Code, LAN NO, LAN, Loan No, Loan Number, Loan Account Number, Loan Account No, Loan ID, Application No, Agreement No, Contract ID, LAN Number]
+name:         [Customer Name, APPLICANT Name, Customer, Name, Borrower Name, Applicant Name, Cust Name, Customer Full Name]
+phone:        [Customer contact no., APPLICANT Name Mobile no, Applicant Mobile No, Applicant Mobile, Phone No., Phone, Phone Number, Mobile, Mobile No, Mobile Number, Contact No, Contact Number, Customer Mobile, Customer Phone, Registered Mobile]
+emi_amount:   [EMI amt, EMI AMOUNT, EMI, EMI Amt., Installment Amount, Instalment Amount, EMI Value]
+due_date:     [Due_date, Due Date, EMI Due Date, EMI Date, Presentation Date, Cycle Date, Next Due Date]
+language:     [LANGUAGE, Language, Vernacular Language, Preferred Language, Lang, Regional Language]
+state:        [State, Collection_Region, Collection Region, Customer State, State Name, Region]
+autopay:      [Autopay, Auto Pay, Mandate, Mandate Type, NACH, eNACH, Repayment Mode]
+lender_name:  [Lender Name, Lender, Company]
+loan_type:    [Loan Type]             # not 'Product': Vastu's product codes are not what the bot says
+representation_date: [representation_date, Representation Date, Re-presentation Date, Represent Date]
+total_charges: [total_charges, Total Charges, Charges, Penal Charges, Bounce Charges]
+waiver_amount: [waiver_amount, Waiver Amount, Waiver]
+segment:      [segment, DPD Bucket, Bucket, DPD Segment]
+overdue_emis: [overdue_emis, Overdue EMIs, No of Overdue EMIs, EMIs Overdue]
+total_overdue: [total_overdue, Total Overdue, Overdue Amount, Total Overdue Amount, POS Overdue]
+cycle_status: [cycle_status, Cycle Status, Presentation Status]
+message_stage: [message_stage, Message Stage, Stage]
+
+# When a file has no language column, the language comes from the State/Region
+# column; a region not listed here gets `other_regions` (handover rule: everything else Hindi). Read from the 12 Dec 2026 Bucket X list (every region had one language).
+region_languages:
+  AP: Telugu
+  Andhra Pradesh: Telugu
+  Telangana: Telugu
+  Bihar: Hindi
+  Chhattisgarh: Hindi
+  Delhi: Hindi
+  Haryana: Hindi
+  MMR: Hindi
+  MP: Hindi
+  Madhya Pradesh: Hindi
+  Punjab: Hindi
+  Rajasthan: Hindi
+  UK: Hindi
+  Uttarakhand: Hindi
+  UP 1: Hindi
+  NCR: Hindi
+  NCR & UK: Hindi
+  North: Hindi
+  UP 2: Hindi
+  Uttar Pradesh: Hindi
+  Karnataka: Kannada
+  Tamil Nadu: Tamil
+  North Gujarat: Gujarati
+  Saurashtra: Gujarati
+  Surat: Gujarati
+  Gujarat: Gujarati
+  Pune: Marathi
+  Vidarbha: Marathi
+  Maharashtra: Marathi
+  Odisha: Odia
+other_regions: Hindi

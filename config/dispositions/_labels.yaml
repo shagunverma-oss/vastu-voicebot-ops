@@ -1,0 +1,13 @@
+# Client-facing labels for disposition codes, shared by every bot's report.
+# A code missing here is shown title-cased ("will_pay_now" -> "Will Pay Now").
+not_answered: Not Answered
+not_called: Not Called
+na: No Disposition Captured
+future_ptp: Future PTP
+cycle_cleared_thanked: Cycle Cleared (Thanked)
+already_maintain_balance: Already Maintaining Balance
+is_call_forwarding: Call Forwarding
+human_callback: Human Callback
+call_back: Call Back
+paid_after_bounce: Paid After Bounce
+will_pay_now: Will Pay Now

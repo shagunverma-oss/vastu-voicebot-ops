@@ -1,0 +1,103 @@
+# Client file formats. For each canonical field, the list of header spellings
+# accepted (case and spacing are ignored). Formats marked TBC are guesses
+# (PLAN.md open question 2): replace the aliases when the real files arrive.
+#
+# Encrypted xlsx: set password_env to the NAME of an environment variable that
+# holds the password. Never put the password itself in this file.
+
+file_types:
+  allocation:
+    status: known        # from the Aug-Nov PDM allocation workbooks
+    sheet_prefix: "PDM Allo"
+    password_env: VASTU_XLSX_PASSWORD
+    key: loan_no
+    fields:
+      loan_no:     {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      name:        {aliases: ["Customer name", "Customer Name"], required: true}
+      phone:       {aliases: ["Phone No.", "Customer contact no.", "Mobile"], required: true, type: phone}
+      language:    {aliases: ["Vernacular Language", "LANGUAGE", "Language"], required: false}
+      state:       {aliases: ["State"], required: false}
+      emi_amount:  {aliases: ["EMI AMOUNT", "EMI amt", "EMI Amount"], required: true, type: money}
+      due_date:    {aliases: ["Due Date", "Due_date"], required: true, type: date}
+      vendor:      {aliases: ["Vendor"], required: false}
+
+  bounce:
+    status: TBC
+    password_env: VASTU_XLSX_PASSWORD
+    key: loan_no
+    fields:
+      loan_no:     {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      bounce_date: {aliases: ["Bounce Date", "Presentation Date"], required: true, type: date}
+      reason:      {aliases: ["Bounce Reason", "Reason"], required: false}
+
+  representation_result:
+    status: TBC
+    password_env: VASTU_XLSX_PASSWORD
+    key: loan_no
+    fields:
+      loan_no:     {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      result:      {aliases: ["Status", "Result", "Representation Status"], required: true, type: enum,
+                    values: {bounced: [bounced, bounce, returned, failed], cleared: [cleared, success, paid, honoured]}}
+      result_date: {aliases: ["Representation Date", "Date"], required: true, type: date}
+
+  charges_waiver:
+    status: TBC
+    password_env: VASTU_XLSX_PASSWORD
+    key: loan_no
+    fields:
+      loan_no:       {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      total_charges: {aliases: ["Total Charges", "Charges"], required: true, type: money}
+      waiver_amount: {aliases: ["Waiver Amount", "Waiver"], required: true, type: money}
+
+  dpd_allocation:
+    status: TBC
+    password_env: VASTU_XLSX_PASSWORD
+    key: loan_no
+    fields:
+      loan_no:       {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      name:          {aliases: ["Customer name", "Customer Name"], required: true}
+      phone:         {aliases: ["Phone No.", "Customer contact no.", "Mobile"], required: true, type: phone}
+      language:      {aliases: ["Vernacular Language", "LANGUAGE", "Language"], required: false}
+      emi_amount:    {aliases: ["EMI AMOUNT", "EMI amt"], required: true, type: money}
+      cycle:         {aliases: ["Due Date", "Cycle", "EMI Cycle"], required: true, type: cycle}
+      segment:       {aliases: ["DPD Bucket", "Segment", "Bucket"], required: true, type: segment}
+      overdue_emis:  {aliases: ["Overdue EMIs", "No of EMIs Overdue"], required: true, type: int}
+      total_overdue: {aliases: ["Total Overdue", "Overdue Amount"], required: true, type: money}
+      total_charges: {aliases: ["Total Charges", "Charges"], required: true, type: money}
+      # DPD counts from this date. Without it: last month's EMI (1-29) or two months back (30-59).
+      oldest_due:    {aliases: ["Oldest Due Date", "Oldest Unpaid EMI Date", "First Overdue Date"], required: false, type: date}
+
+  presentation_result:
+    status: TBC
+    password_env: VASTU_XLSX_PASSWORD
+    key: loan_no
+    fields:
+      loan_no:     {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      result:      {aliases: ["Status", "Result", "Presentation Status"], required: true, type: enum,
+                    values: {bounced: [bounced, bounce, returned, failed], cleared: [cleared, success, paid, honoured]}}
+      result_date: {aliases: ["Presentation Date", "Date"], required: true, type: date}
+
+  payments:
+    status: TBC
+    password_env: VASTU_XLSX_PASSWORD
+    key: null            # a loan can pay more than once
+    fields:
+      loan_no:     {aliases: ["LAN NO", "Loanappno", "Loan No"], required: true}
+      paid_on:     {aliases: ["Payment Date", "Paid On", "Receipt Date"], required: true, type: date}
+      amount:      {aliases: ["Amount", "Paid Amount", "Receipt Amount"], required: true, type: money}
+
+languages:
+  # Source spelling (lower case) -> what the bot expects. Hard rule: Oriya -> Odia.
+  oriya: Odia
+  odia: Odia
+  hindi: Hindi
+  telugu: Telugu
+  kannada: Kannada
+  tamil: Tamil
+  marathi: Marathi
+  gujrati: Gujarati
+  gujarati: Gujarati
+  bengali: Bengali
+  english: English
+  malayalam: Malayalam
+  punjabi: Punjabi

@@ -1,0 +1,272 @@
+[
+ {
+  "loan_no": "SYN00C05N0",
+  "scenario": "paid_on_due",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN00C05N1",
+  "scenario": "paid_on_due",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN00C05N2",
+  "scenario": "paid_on_due",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN00C10N0",
+  "scenario": "paid_on_due",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN00C10N1",
+  "scenario": "paid_on_due",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN00C10N2",
+  "scenario": "paid_on_due",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN01C05N0",
+  "scenario": "paid_in_1a",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN01C05N1",
+  "scenario": "paid_in_1a",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN01C05N2",
+  "scenario": "paid_in_1a",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN01C10N0",
+  "scenario": "paid_in_1a",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN01C10N1",
+  "scenario": "paid_in_1a",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN01C10N2",
+  "scenario": "paid_in_1a",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN02C05N0",
+  "scenario": "paid_in_1b",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN02C05N1",
+  "scenario": "paid_in_1b",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN02C05N2",
+  "scenario": "paid_in_1b",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN02C10N0",
+  "scenario": "paid_in_1b",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN02C10N1",
+  "scenario": "paid_in_1b",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN02C10N2",
+  "scenario": "paid_in_1b",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN03C05N0",
+  "scenario": "represent_cleared",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN03C05N1",
+  "scenario": "represent_cleared",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN03C05N2",
+  "scenario": "represent_cleared",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN03C10N0",
+  "scenario": "represent_cleared",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN03C10N1",
+  "scenario": "represent_cleared",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN03C10N2",
+  "scenario": "represent_cleared",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN04C05N0",
+  "scenario": "cleared_feb",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN04C05N1",
+  "scenario": "cleared_feb",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN04C05N2",
+  "scenario": "cleared_feb",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN04C10N0",
+  "scenario": "cleared_feb",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN04C10N1",
+  "scenario": "cleared_feb",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN04C10N2",
+  "scenario": "cleared_feb",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN05C05N0",
+  "scenario": "unpaid_to_mar",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN05C05N1",
+  "scenario": "unpaid_to_mar",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN05C05N2",
+  "scenario": "unpaid_to_mar",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN05C10N0",
+  "scenario": "unpaid_to_mar",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN05C10N1",
+  "scenario": "unpaid_to_mar",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN05C10N2",
+  "scenario": "unpaid_to_mar",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN06C05N0",
+  "scenario": "two_broken_ptps",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN06C05N1",
+  "scenario": "two_broken_ptps",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN06C05N2",
+  "scenario": "two_broken_ptps",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN06C10N0",
+  "scenario": "two_broken_ptps",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN06C10N1",
+  "scenario": "two_broken_ptps",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN06C10N2",
+  "scenario": "two_broken_ptps",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN07C05N0",
+  "scenario": "cleared_mar",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN07C05N1",
+  "scenario": "cleared_mar",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN07C05N2",
+  "scenario": "cleared_mar",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN07C10N0",
+  "scenario": "cleared_mar",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN07C10N1",
+  "scenario": "cleared_mar",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN07C10N2",
+  "scenario": "cleared_mar",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN08C05N0",
+  "scenario": "death_mid_jan",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN08C05N1",
+  "scenario": "death_mid_jan",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN08C05N2",
+  "scenario": "death_mid_jan",
+  "cycle": 5
+ },
+ {
+  "loan_no": "SYN08C10N0",
+  "scenario": "death_mid_jan",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN08C10N1",
+  "scenario": "death_mid_jan",
+  "cycle": 10
+ },
+ {
+  "loan_no": "SYN08C10N2",
+  "scenario": "death_mid_jan",
+  "cycle": 10
+ }
+]

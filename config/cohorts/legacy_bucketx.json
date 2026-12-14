@@ -1,0 +1,62 @@
+{
+  "_status": "Matches the live Bucket X cohort config (Risk-X Post Bounce 12th Dec); Due_date is spoken without the year, as in the 12 Dec call list.",
+  "bot": "legacy_bucketx",
+  "columns": [
+    {
+      "header": "Loanappno",
+      "source": "loan_no",
+      "required": true
+    },
+    {
+      "header": "EMI amt",
+      "source": "emi_amount",
+      "required": true,
+      "type": "money"
+    },
+    {
+      "header": "Due_date",
+      "source": "due_date",
+      "required": true,
+      "type": "day_month"
+    },
+    {
+      "header": "State",
+      "source": "state",
+      "required": false
+    },
+    {
+      "header": "LANGUAGE",
+      "source": "language",
+      "required": false
+    },
+    {
+      "header": "Customer Name",
+      "source": "name",
+      "required": true
+    },
+    {
+      "header": "Customer contact no.",
+      "source": "phone",
+      "required": true,
+      "type": "phone"
+    },
+    {
+      "header": "Autopay",
+      "source": "autopay",
+      "required": false,
+      "default": "ACH"
+    },
+    {
+      "header": "Lender Name",
+      "source": "lender_name",
+      "required": false,
+      "default": "Vaastu Housing Finance"
+    },
+    {
+      "header": "Loan Type",
+      "source": "loan_type",
+      "required": false,
+      "default": "Home Loan"
+    }
+  ]
+}

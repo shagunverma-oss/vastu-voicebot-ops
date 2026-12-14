@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}{{ c.name }}{% endblock %}{% block body %}
+{% if refresh %}<meta http-equiv="refresh" content="60">{% endif %}
+<p class="note"><a href="/">&larr; Home</a></p>
+<h1>{% if c.mode == 'test' %}<span class="pill grey">TEST</span> {% endif %}{{ type }}: calls on {{ c.call_date.strftime('%d %b %Y') }}</h1>
+<p class="sub">{{ "{:,}".format(c.customers) }} {{ 'test call' if c.mode == 'test' else 'customer' }}{{ 's' if c.customers != 1 }} &middot; Campaign "{{ c.name }}"</p>
+
+{% set order = ['scheduled', 'calling', 'finishing', 'report_ready'] %}
+{% set at = order.index(c.status) if c.status in order else -1 %}
+<div class="steps" style="grid-template-columns:repeat(4,1fr)">
+ {% for key, label in [('scheduled','Waiting to start'), ('calling','Calling'), ('finishing','Calls over'), ('report_ready','Report ready')] %}
+ <div class="step {{ 'done' if loop.index0 < at or (c.status == 'report_ready') else ('now' if loop.index0 == at else 'later') }}">
+  <h2><span class="num">{{ loop.index }}</span>{{ label }}</h2></div>{% endfor %}
+</div>
+
+<div class="card">
+ {% if c.status == 'failed' %}<p class="bad" style="font-size:17px">{{ c.message }}</p>
+ {% else %}<p style="font-size:17px">{{ c.message or '' }}</p>{% endif %}
+ {% if c.status == 'report_ready' and run %}
+  {% if s %}<div style="margin:10px 0">
+   <div class="stat"><b>{{ "{:,}".format(s.loans) }}</b><span>customers</span></div>
+   {% if s.connected is defined %}<div class="stat"><b>{{ "{:,}".format(s.connected) }}</b><span>connected</span></div>{% endif %}
+  </div>{% endif %}
+  {% if run.report_file_id %}<p><a class="btn big" href="/reports/{{ run.id }}/download">Download report</a></p>{% endif %}
+  <p class="note"><a href="/reports/{{ run.id }}">See the report details</a></p>
+ {% elif refresh %}<p class="note">This page updates by itself every minute.</p>{% endif %}
+</div>
+
+<div class="card">
+ <h2>Settings used</h2>
+ <ul>{% for w in st_words %}<li>{{ w }}</li>{% endfor %}</ul>
+ {% if c.start_at %}<p class="note">Window: {{ c.start_at.strftime('%d %b %H:%M') }} to {{ c.end_at.strftime('%H:%M') }}.
+  Agent {{ agent.name or c.app_id }} &middot; v{{ c.app_version }}.</p>{% endif %}
+</div>
+{% endblock %}

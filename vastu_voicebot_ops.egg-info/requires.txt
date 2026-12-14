@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]
+sqlalchemy>=2.0
+alembic
+psycopg[binary]
+pandas
+openpyxl
+msoffcrypto-tool
+pyyaml
+jinja2
+python-multipart
+
+[dev]
+pytest
+httpx

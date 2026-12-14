@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h1>{{ filename }} <span class="note">for {{ bot_label }} ({{ bot }})</span></h1>
+ <div class="stat"><b>{{ res.row_count }}</b>rows</div>
+ <div class="stat"><b class="{{ 'bad' if res.error_count else 'ok' }}">{{ res.error_count }}</b>errors</div>
+ <div class="stat"><b>{{ res.warning_count }}</b>warnings</div>
+ <div class="stat"><b>{{ res.fixed_count }}</b>auto-fixed</div>
+ <p>{% if res.ok %}<span class="ok">No errors.</span>{% else %}<span class="bad">Fix the errors before this file can be used.</span>{% endif %}
+ {% if res.fixed_count %} <a href="/fixed/{{ fixed_name }}">Download the file with fixes applied</a>{% endif %}</p>
+</div>
+{% if res.unmapped or unfilled %}
+<div class="card"><h2>Header mapping</h2>
+<p class="note">Match the file's columns to the {{ bot }} columns. The mapping is saved for this client template and used next time automatically.</p>
+<form method="post" action="/mapping">
+ <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="bot" value="{{ bot }}"><input type="hidden" name="filename" value="{{ filename }}">
+ <table><tr><th>{{ bot }} column</th><th>File column</th></tr>
+ {% for h in cohort_headers %}{% if h in unfilled %}
+ <tr><td>{{ h }}</td><td><select name="map:{{ h }}"><option value="">- not in this file -</option>
+   {% for u in res.unmapped %}<option {% if mapping.get(h) == u %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></td></tr>
+ {% endif %}{% endfor %}</table>
+ <label>Template name</label><input type="text" name="template_name" placeholder="e.g. Vastu 1A December">
+ <p><button>Save mapping and re-check</button></p>
+</form></div>
+{% endif %}
+<div class="card"><h2>Issues</h2>
+{% if issues %}<table><tr><th></th><th>Row</th><th>Column</th><th>Check</th><th>Detail</th></tr>
+{% for i in issues %}<tr><td><span class="pill {{ i.severity }}">{{ i.severity }}</span></td><td>{{ i.row or '' }}</td><td>{{ i.column or '' }}</td><td>{{ i.code }}</td><td>{{ i.message }}</td></tr>{% endfor %}
+</table>{% if more %}<p class="note">...and {{ more }} more. Use <code>python -m app.cli validate</code> for the full list.</p>{% endif %}
+{% else %}<p class="ok">Nothing to report.</p>{% endif %}</div>
+{% endblock %}

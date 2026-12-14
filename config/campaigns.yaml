@@ -1,0 +1,50 @@
+# Creating outbound campaigns from the dashboard (home screen).
+#
+# SAFETY
+# - A campaign starts only when a Vastu person ticks "I have checked this" and
+#   presses Start. Nothing is ever started by itself.
+# - Every call type starts in TEST mode: the campaign runs on the chosen agent and
+#   calls ONLY the numbers in VASTU_TEST_NUMBERS (in .env, never committed),
+#   with sample customer details from the list. Test calls never go into the
+#   ledger, so they can't drop a real customer from a later list.
+# - A call type calls real customers only when live_signed_off is true below.
+#   Set it only after that call type's test campaign has been checked.
+#
+# Defaults come from the team's own campaigns (read 14 Dec 2026).
+
+connection_id: Axonwise1m--19e8c8c0-4c36     # "Axonwise1m Resollect"
+phone_numbers: ["+918047169593"]
+timezone: Asia/Kolkata
+days: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+start_delay_minutes: 5        # time to send the list before the first call
+results_wait_minutes: 15      # Sarvam's after-call analysis needs this long
+max_test_numbers: 5
+
+call_types:
+  # agents: the ones shown in the Agent list, first = default. version = the
+  # committed version in the voicebot platform (it can't be looked up, so it is kept here).
+  # In TEST mode only the team's numbers are called, whichever agent is picked.
+  legacy_bucketx:
+    agents:
+      - {name: Bucket X Calling, app_id: Bucket-X-Ca-b004ee39-b703, version: 1, live: true}
+    live_signed_off: false
+    defaults: {retries: 2, retry_gap_minutes: 120, retry_short_calls: false, short_call_seconds: 30,
+               start_time: "09:00", end_time: "18:00", calls_per_second: 2}
+  legacy_predue:
+    agents:
+      - {name: Updated Testing Pre-Due Voice-Bot, app_id: Updated-Tes-8a41e181-dc51, version: 17, live: true}
+      - {name: Pre-Due Calling - 5th Dec Test, app_id: Pre-Due-Cal-dd4693fe-5c83, version: null, live: false}
+    live_signed_off: false
+    defaults: {retries: 0, retry_gap_minutes: 120, retry_short_calls: false, short_call_seconds: 30,
+               start_time: "09:00", end_time: "18:00", calls_per_second: 2}
+
+# How the dashboard guesses the call type from a raw file.
+detect:
+  legacy_bucketx:
+    name_words: [risk-x, risk x, riskx, bucket x, bucket-x, bounce, bot data]
+    columns: [reason, reason disc, bounce reason, return reason, segment, instalment_no, pos in lac]
+    due: past        # due dates on or before the call date
+  legacy_predue:
+    name_words: [pre-due, predue, pre due, pdm, preliminary]
+    columns: [common language, vernacular language, vendor, mode of contact]
+    due: future      # due dates after the call date

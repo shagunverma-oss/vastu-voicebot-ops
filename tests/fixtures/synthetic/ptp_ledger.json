@@ -1,0 +1,74 @@
+[
+ {
+  "loan_no": "SYN06C05N0",
+  "call_date": "2027-01-07",
+  "ptp_date": "2027-01-08",
+  "bot": "prerep_1a"
+ },
+ {
+  "loan_no": "SYN06C05N0",
+  "call_date": "2027-01-10",
+  "ptp_date": "2027-01-11",
+  "bot": "postrep_1b"
+ },
+ {
+  "loan_no": "SYN06C05N1",
+  "call_date": "2027-01-07",
+  "ptp_date": "2027-01-08",
+  "bot": "prerep_1a"
+ },
+ {
+  "loan_no": "SYN06C05N1",
+  "call_date": "2027-01-10",
+  "ptp_date": "2027-01-11",
+  "bot": "postrep_1b"
+ },
+ {
+  "loan_no": "SYN06C05N2",
+  "call_date": "2027-01-07",
+  "ptp_date": "2027-01-08",
+  "bot": "prerep_1a"
+ },
+ {
+  "loan_no": "SYN06C05N2",
+  "call_date": "2027-01-10",
+  "ptp_date": "2027-01-11",
+  "bot": "postrep_1b"
+ },
+ {
+  "loan_no": "SYN06C10N0",
+  "call_date": "2027-01-12",
+  "ptp_date": "2027-01-13",
+  "bot": "prerep_1a"
+ },
+ {
+  "loan_no": "SYN06C10N0",
+  "call_date": "2027-01-15",
+  "ptp_date": "2027-01-16",
+  "bot": "postrep_1b"
+ },
+ {
+  "loan_no": "SYN06C10N1",
+  "call_date": "2027-01-12",
+  "ptp_date": "2027-01-13",
+  "bot": "prerep_1a"
+ },
+ {
+  "loan_no": "SYN06C10N1",
+  "call_date": "2027-01-15",
+  "ptp_date": "2027-01-16",
+  "bot": "postrep_1b"
+ },
+ {
+  "loan_no": "SYN06C10N2",
+  "call_date": "2027-01-12",
+  "ptp_date": "2027-01-13",
+  "bot": "prerep_1a"
+ },
+ {
+  "loan_no": "SYN06C10N2",
+  "call_date": "2027-01-15",
+  "ptp_date": "2027-01-16",
+  "bot": "postrep_1b"
+ }
+]

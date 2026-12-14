@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+private/
+out/
+*.db
+*.sqlite
+# Real client files never go in git. Only PII-scrubbed fixtures do.
+*.xlsx
+!tests/fixtures/**/*.xlsx
+!config/templates/*.xlsx
+
+# Secrets: keys and passwords live only in .env (never committed)
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+.pytest_cache/

@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% block body %}
+<h1>Help</h1>
+
+<div class="card">
+ <h2>Create an outbound campaign</h2>
+ <ol>
+  <li>On the home screen, upload the customer list exactly as Vastu sent it (CSV or Excel). If the Excel file has a password, type it in the password box. The password is not saved.</li>
+  <li>The dashboard picks the agent from the data (for example Bucket X Calling for a Risk-X list) and says why. If it is wrong, pick the right agent and click <b>Change agent</b>.</li>
+  <li>It matches the columns and leaves out customers who should not be called, with a download of the reasons.</li>
+  <li>Check the <b>Configuration</b>: agent, calling number, hours, retries and dates. <b>Change settings</b> lets you change them.</li>
+  <li>Tick <b>I have checked this</b> and press <b>Start</b>. The campaign page shows where it is and updates by itself.</li>
+  <li>About 15 minutes after the last call, the report is ready: <b>Download report</b>.</li>
+ </ol>
+ <p class="note">For now every campaign is a TEST: it calls only your team's numbers, with the details of the first few customers. No customer is called until Resollect switches a call type on.</p>
+</div>
+
+<div class="card">
+ <h2>Make the end-of-day report</h2>
+ <ol>
+  <li><b>Reports</b> page: pick the call, the call date, and upload the call list you used. Click <b>Upload call list</b>.</li>
+  <li>When calling is over, wait 15 minutes. On the calling platform, open the campaign and download the <b>unified report</b> CSV.
+      Upload it in step 2 and click <b>Upload results</b>.</li>
+  <li>Click <b>Download report</b>. That file goes to Vastu.</li>
+ </ol>
+ <p class="note">Calls on more than one day? Open the report and use <b>Add another call day</b>. The report then shows every day side by side.</p>
+</div>
+
+<div class="card">
+ <h2>Make the upload file</h2>
+ <ol>
+  <li><b>Upload files</b> page: pick the call and the call date, and upload the customer list exactly as Vastu sent it
+      (CSV or Excel). If the Excel file has a password, type it in the password box. The password is not saved.</li>
+  <li>The dashboard matches the columns and fixes dates, amounts, phone numbers, names and languages. If it can't find a
+      column, it asks once and remembers your answer.</li>
+  <li>Click <b>Download the upload file</b> and upload that file on the calling platform.</li>
+ </ol>
+ <p class="note">Some customers are left out automatically, and the "left out" download gives the reason for each:</p>
+ <ul class="note">
+  <li>a death case, which is never called again;</li>
+  <li>an earlier call already reached a final answer this month (for example, refused to pay or already paid);</li>
+  <li>a promise to pay whose date is still ahead;</li>
+  <li>a problem in the row, such as a branch name in the name column or a wrong phone number.</li>
+ </ul>
+ <p class="note">For this to work, make each day's report first (the Reports page).</p>
+</div>
+
+<div class="card">
+ <h2>Who gets called when</h2>
+ <ul>
+  <li><b>Pre-Due reminder</b>: the 4 days before the due date (1st to 4th, or 6th to 9th).</li>
+  <li><b>Overdue customers</b>: from the 1st of the month until the presentation date.</li>
+  <li>After the due date, it depends on how many days the oldest EMI is overdue:
+   Risk-X A days 1-4, Risk-X C (charges) once on day 5, Risk-X B days 6-15, legal warning days 16-25,
+   field visit days 26-29, overdue reminder days 30-44, SARFAESI days 45-59. From day 60 the bot doesn't call.</li>
+  <li><b>Presentation cleared</b> for an overdue customer: a thank-you call first (tried for up to 3 days), then the usual calls.</li>
+  <li><b>Promise follow-up</b>: on the promised date and the day after, if not paid. This call comes first.</li>
+ </ul>
+</div>
+
+<div class="card">
+ <h2>What is in the report</h2>
+ <ul>
+  <li><b>Pivot sheet</b>: how many customers had each result, connected vs not connected, and not connected split into No Answer, Busy and Call Failed.</li>
+  <li><b>Final sheet</b>: one row per customer: loan, name, state, language, EMI, due date, phone, connected or not, best result, what happened each day, and the promised date (PTP Date).</li>
+  <li><b>Request sheets</b>, when the call can capture them: customers who asked for a call back, a cash pickup, or a waiver.</li>
+ </ul>
+ <p class="note">Only these columns go out. Everything else in the results file (recordings, transcripts, ids) is left out. Payment links and UPI IDs are removed from summaries.</p>
+</div>
+
+<div class="card">
+ <h2>If something goes wrong</h2>
+ <ul>
+  <li><b>"This results file is from another bot"</b>: you downloaded the wrong campaign. Download the right one.</li>
+  <li><b>"This file has no calls on ..."</b>: the call date in step 1 is wrong, or it is the wrong day's file.</li>
+  <li><b>"the calling platform may still be writing up some calls"</b>: download the results again in 15 minutes and upload them again in step 2.</li>
+  <li><b>A wrong call list</b>: open the report, use <b>Add another call day</b> with the same date, and upload the right list. Then upload the results again.</li>
+ </ul>
+</div>
+
+<div class="card">
+ <h2>Scripts</h2>
+ <p style="margin:0">Keep each call's script on the <b>Scripts</b> page. Upload a new version when the wording changes, and set its status:
+ Draft, Sent to Vastu, Approved by Vastu. Uploading a script does not change the bot on the calling platform.</p>
+</div>
+{% endblock %}

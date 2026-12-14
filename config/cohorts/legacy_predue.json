@@ -1,0 +1,62 @@
+{
+  "_status": "Matches the call lists sent to the old live pre-due bot (Oct 2026).",
+  "bot": "legacy_predue",
+  "columns": [
+    {
+      "header": "Loanappno",
+      "source": "loan_no",
+      "required": true
+    },
+    {
+      "header": "EMI amt",
+      "source": "emi_amount",
+      "required": true,
+      "type": "money"
+    },
+    {
+      "header": "Due_date",
+      "source": "due_date",
+      "required": true,
+      "type": "speech_date"
+    },
+    {
+      "header": "State",
+      "source": "state",
+      "required": false
+    },
+    {
+      "header": "LANGUAGE",
+      "source": "language",
+      "required": false
+    },
+    {
+      "header": "Customer Name",
+      "source": "name",
+      "required": true
+    },
+    {
+      "header": "Customer contact no.",
+      "source": "phone",
+      "required": true,
+      "type": "phone"
+    },
+    {
+      "header": "Autopay",
+      "source": "autopay",
+      "required": false,
+      "default": "ACH"
+    },
+    {
+      "header": "Lender Name",
+      "source": "lender_name",
+      "required": false,
+      "default": "Vastu Housing Finance"
+    },
+    {
+      "header": "Loan Type",
+      "source": "loan_type",
+      "required": false,
+      "default": "Home Loan"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+# Calling calendar (PHASE2_PLAN.md section D), written as data so the days can
+# change without a deploy. The flow is by DAYS PAST DUE (DPD), counted from the
+# loan's oldest unpaid EMI date.
+#
+# One call per loan per day. The engine works out every call a loan qualifies
+# for, then `priority` picks one (Q5).
+#
+#   1. Not in any list this month, on the do-not-call list, or paid: no call
+#      (a late payment still gets the one charges call, below).
+#   2. Promise follow-up: on the promised date and the day after, if unpaid.
+#   3. Before the presentation date (cycle day):
+#        current month: pre-due on `predue` days
+#        overdue customers (DPD lists): the overdue pre-due call, from the 1st
+#   4. From the presentation date: the `dpd_flow` row for today's DPD.
+#      A cleared presentation for an overdue customer first gets a thank-you
+#      call (retried up to `thank_you_days` until it connects), then the flow.
+#   5. Charges (Risk-X C): one call, on DPD `charges.dpd` if unpaid, or within
+#      `charges.after_late_payment_days` after a late payment.
+#
+# Day tokens: integers, month_end, cycle_day, cycle_day+N / cycle_day-N.
+
+priority: [ptp_followup, dpd_overdue, postrep_1b, prerep_1a, predue, dpd_prebounce, charges_1c]
+
+predue:            {bot: predue,        from: cycle_day-4, to: cycle_day-1}   # Q6: not on the due date
+overdue_predue:    {bot: dpd_prebounce, from: 1,           to: cycle_day-1}   # client point 1
+
+thank_you_days: 3
+
+# When the client's file doesn't give the oldest unpaid EMI date:
+# current list -> this month's EMI, 1-29 -> last month's, 30-59 -> two months back.
+oldest_due_months_back: {current: 0, "1-29": 1, "30-59": 2}
+
+dpd_flow:
+  - {from: 1,  to: 4,  bot: prerep_1a,  requires: {bounced_on_due: true}}         # Risk-X A
+  - {from: 6,  to: 15, bot: postrep_1b, requires: {bounced_on_represent: true}}   # Risk-X B
+  - {from: 16, to: 25, bot: dpd_overdue, message_stage: legal_warning}            # Section 25
+  - {from: 26, to: 29, bot: dpd_overdue, message_stage: field_visit}
+  - {from: 30, to: 44, bot: postrep_1b}                                           # overdue reminder
+  - {from: 45, to: 59, bot: dpd_overdue, message_stage: sarfaesi}
+  # 60 and over: not called by the voicebot
+
+charges: {bot: charges_1c, dpd: 5, after_late_payment_days: 3,                   # Q3: one call
+          needs: [total_charges, waiver_amount]}      # waits for the client's charges file
+
+ptp_followup: {bot: ptp_followup, days_after: 1}
+
+ptp:
+  max_days_ahead: 3          # ptp_max_date = call date + 3
+  last_day_for_new_ptp: 27   # after the 27th, ptp_allowed = no
+  max_promises_per_month: 2
+  # open   = every promise this month not yet kept (PLAN.md 0.4, default)
+  # broken = only promises whose date has already passed (approval PDF wording)
+  count_mode: open           # decision D2
+
+representation_offset_days: 5   # representation_date = due date + 5

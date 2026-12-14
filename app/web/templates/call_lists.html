@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<h1>Call Lists</h1><p class="sub">Check a call list before it goes to the calling platform, or check a file Vastu sent. Nothing is uploaded to the calling platform from here.</p>
+<div class="card"><h2>Check a call list</h2>
+<form method="post" action="/validate" enctype="multipart/form-data">
+ <label>Which call is this list for?</label><select name="bot">{% for k, label in bots %}<option value="{{k}}">{{label}}</option>{% endfor %}</select>
+ <label>File (CSV or xlsx)</label><input type="file" name="file" accept=".csv,.xlsx">
+ {% if drafts %}<label>...or a generated draft</label><select name="draft"><option value="">-</option>
+ {% for d in drafts %}<option>{{d}}</option>{% endfor %}</select>{% endif %}
+ <p><button>Check this file</button></p>
+</form>
+<p class="note">Checks: required columns and values, 10-digit phones, duplicate loans and phones, Oriya to Odia,
+blank waiver_amount, representation_date = due date + 5, speech-text dates, PTP columns, payment links or UPI IDs, unmapped headers.</p>
+</div>
+<div class="card"><h2>Check a file from Vastu</h2>
+<form method="post" action="/client-file" enctype="multipart/form-data">
+ <label>File type</label><select name="file_type">{% for t in file_types %}<option>{{t}}</option>{% endfor %}</select>
+ <label>Month</label><input type="text" name="month" placeholder="2027-01" required pattern="\d{4}-\d{2}">
+ <label>File</label><input type="file" name="file" accept=".csv,.xlsx" required>
+ <p><button>Check this file</button></p>
+</form></div>
+{% endblock %}

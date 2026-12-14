@@ -1,0 +1,17 @@
+bot: legacy_predue
+note: >
+  The old live pre-due bot (Aug-Nov 2026). Its codes differ from the new bots'.
+  Reproduces the rules of the reports sent then: within a day the LONGEST call
+  wins; across days a response beats an engaged call, which beats no answer,
+  and ties go to the newest day.
+best_of_day: longest
+# Each entry is one tier; codes inside a tier rank equal (ties -> newest).
+priority:
+  - [will_maintain_balance, already_maintain_balance, will_not_maintain_balance, dispute, abused,
+     wrong_phone_number, is_call_forwarding, human_callback, call_back, future_ptp,
+     disbursement_related_issue, medical_issue, foreclosure, death_case, promised_to_pay,
+     refused_to_pay, loan_cancelled, key_delivered]
+  - [call_disconnected, na, left_message, user_busy]
+positive: [will_maintain_balance, already_maintain_balance, future_ptp]
+flags: [ptp_date]
+followups: {death_case: dnc, human_callback: callback}

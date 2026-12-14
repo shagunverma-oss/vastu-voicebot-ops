@@ -1,0 +1,35 @@
+bot: ptp_followup
+note: >
+  Promise follow-up (7th bot): called on the promised date and the day after.
+  Order from the live Bucket X PTP Follow-up bot (handover, Nov 2026): broken_ptp
+  sits just above ptp. Ties go to the latest call.
+best_of_day: priority
+priority:
+- death_case
+- medical_issue
+- abused
+- wrong_phone_number
+- already_paid
+- will_pay_now
+- cash_collection
+- broken_ptp
+- future_ptp
+- will_not_pay
+- loan_closed
+- disbursement_related_issue
+- dispute
+- non_committal
+- call_back
+- human_callback
+- left_message
+- call_disconnected
+- no_response
+- na
+positive: [already_paid, will_pay_now, cash_collection, future_ptp]
+flags: [ptp_date, cash_collection]
+followups:
+  cash_collection: field_pickup
+  death_case: dnc
+  human_callback: callback
+labels:
+  broken_ptp: Broken PTP

@@ -1,0 +1,7 @@
+.env
+out/
+private/
+.venv/
+*.db
+*.xlsx
+__pycache__/

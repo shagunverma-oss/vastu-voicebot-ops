@@ -1,0 +1,87 @@
+{% extends "base.html" %}{% block body %}
+<h1>Upload files</h1>
+<p class="sub">Upload the customer list in any layout. The dashboard matches the columns, fixes what it safely can,
+and gives you a file the calling platform reads without any mapping.</p>
+
+{% if not res %}
+<div class="card">
+ <form method="post" action="/sarvam-file" enctype="multipart/form-data">
+  <label>Which call?</label>
+  <select name="bot" required>{% for k, name in call_types %}<option value="{{k}}" {{ 'selected' if k == bot }}>{{name}}</option>{% endfor %}</select>
+  <label>Call date</label><input type="date" name="call_date" value="{{ today }}" required>
+  <label>Customer list (CSV or Excel)</label><input type="file" name="file" accept=".csv,.xlsx" required>
+  <label>Password <span class="note">(only if the Excel file has one; it is not saved)</span></label>
+  <input type="password" name="password" autocomplete="off">
+  <p><button>Make the upload file</button></p>
+ </form>
+</div>
+
+<div class="card">
+ <details><summary>Check a file from Vastu (allocation, bounce, payments, ...)</summary>
+ <form method="post" action="/client-file" enctype="multipart/form-data">
+  <label>File type</label><select name="file_type">{% for t in file_types %}<option>{{t}}</option>{% endfor %}</select>
+  <label>Month</label><input type="text" name="month" placeholder="2027-01" required pattern="\d{4}-\d{2}">
+  <label>File</label><input type="file" name="file" accept=".csv,.xlsx" required>
+  <p><button class="light">Check this file</button></p>
+ </form></details>
+</div>
+{% else %}
+<p class="note"><a href="/sarvam-file">&larr; Another file</a></p>
+
+<div class="card">
+ <h2>{{ filename }} <span class="note">&middot; {{ bot_name }} &middot; calls on {{ call_date.strftime('%d %b %Y') }}</span></h2>
+ {% if res.missing_headers %}
+  <p class="bad" style="font-size:17px">Not ready yet: {{ res.missing_headers|length }} column{{ 's' if res.missing_headers|length > 1 }} could not be found.</p>
+  <form method="post" action="/sarvam-file/{{ file_id }}/match">
+   <input type="hidden" name="bot" value="{{ bot }}"><input type="hidden" name="call_date" value="{{ call_date.isoformat() }}">
+   {% for h in res.missing_headers %}
+   <label>Which column has the {{ friendly[h] }}?</label>
+   <select name="map:{{ h }}" required><option value="">- choose -</option>{% for u in res.unmapped %}<option>{{ u }}</option>{% endfor %}</select>
+   {% endfor %}
+   <p class="note">The dashboard remembers this for files with the same columns.</p>
+   <p><button>Use these columns</button></p>
+  </form>
+ {% else %}
+  <p class="ok" style="font-size:17px">Ready to upload: {{ "{:,}".format(res.ready|length) }} customers.</p>
+  <p><a class="btn big" href="/sarvam-file/{{ ready_id }}/download">Download the upload file</a></p>
+  {% if has_setup %}<p class="note">If the calling platform asks how to read the columns, choose "Upload as .json" and use
+   <a href="/sarvam-file/setup/{{ bot }}.json">this column setup</a>.</p>{% endif %}
+  {% if shared %}<p class="note">{{ "{:,}".format(shared) }} mobile number{{ 's are' if shared > 1 else ' is' }} shared by more than one loan.
+   Each loan still gets its own call.</p>{% endif %}
+  {% if earlier %}
+  <p>Left out because of earlier calls:
+   {% for what, n in earlier %}{{ what }} <b>{{ "{:,}".format(n) }}</b>{{ ', ' if not loop.last }}{% endfor %}.</p>
+  {% endif %}
+  {% if left - (earlier|sum(attribute=1)) > 0 %}
+  <p class="bad">{{ "{:,}".format(left - (earlier|sum(attribute=1))) }} customer{{ 's' if left - (earlier|sum(attribute=1)) > 1 }}
+   left out because of a problem in the row. Fix them and upload again.</p>
+  {% endif %}
+  {% if left %}<p><a href="/sarvam-file/{{ left_id }}/download">Download the customers left out, with the reason for each</a></p>{% endif %}
+ {% endif %}
+ {% if fixed %}<p class="note">Fixed automatically: {{ "{:,}".format(fixed) }} values ({{ fixed_kinds }}).</p>{% endif %}
+</div>
+
+<div class="card">
+ <h2>How your columns were matched</h2>
+ <table>
+  <tr><th>Column needed</th><th>Your column</th><th>How</th></tr>
+  {% for h in headers %}<tr>
+   <td>{{ h }} <span class="note">({{ friendly[h] }})</span></td>
+   <td>{{ res.header_map.get(h, '') or ('-' if res.how.get(h) in ('filled', 'default') else '') }}</td>
+   <td>{% set how = res.how.get(h, '') %}<span class="pill {{ 'bad error' if not how else ('warning' if how == 'values' else 'good') }}">{{ how_text[how] }}</span>
+     {% if how == 'values' %}<span class="note">please check</span>{% endif %}</td>
+  </tr>{% endfor %}
+ </table>
+ {% if res.unmapped %}<p class="note">Not needed by this call, left out: {{ res.unmapped|join(', ') }}</p>{% endif %}
+</div>
+
+{% if problems %}
+<div class="card">
+ <details><summary>Problems found ({{ "{:,}".format(problems|length) }})</summary>
+ <table style="margin-top:8px"><tr><th>Row</th><th>Column</th><th>Problem</th></tr>
+ {% for i in problems[:200] %}<tr><td>{{ i.row or '' }}</td><td>{{ i.column or '' }}</td><td>{{ i.message }}</td></tr>{% endfor %}
+ </table></details>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

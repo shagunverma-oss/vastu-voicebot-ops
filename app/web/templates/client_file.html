@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h1>{{ filename }} <span class="note">{{ res.file_type }}, {{ month }}</span></h1>
+ {% if status == 'TBC' %}<p class="pill warning">Format not confirmed by the client yet: column names are best guesses (config/client_files.yaml).</p>{% endif %}
+ <div class="stat"><b>{{ res.row_count }}</b>rows</div>
+ <div class="stat"><b>{{ res.data|length }}</b>usable rows</div>
+ <p>{% if res.ok %}<span class="ok">No errors. Recorded.</span>{% else %}<span class="bad">Has errors. Recorded, not usable yet.</span>{% endif %}</p>
+ <h2>Columns used</h2><table><tr><th>Field</th><th>File column</th></tr>
+ {% for k, v in res.header_map.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+</div>
+<div class="card"><h2>Issues</h2>
+{% if issues %}<table><tr><th></th><th>Row</th><th>Column</th><th>Check</th><th>Detail</th></tr>
+{% for i in issues %}<tr><td><span class="pill {{ i.severity }}">{{ i.severity }}</span></td><td>{{ i.row or '' }}</td><td>{{ i.column or '' }}</td><td>{{ i.code }}</td><td>{{ i.message }}</td></tr>{% endfor %}
+</table>{% if more %}<p class="note">...and {{ more }} more.</p>{% endif %}
+{% else %}<p class="ok">Nothing to report.</p>{% endif %}</div>
+{% endblock %}

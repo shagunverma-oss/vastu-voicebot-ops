@@ -1,0 +1,44 @@
+# The 20 nudges from "Vastu Collection Voicebot Flows - Jan to Mar 2027 (for approval)".
+# status: pending | approved | change_needed. All pending as of 10 Dec 2026.
+# compliance: true = also needs Vastu compliance sign-off.
+nudges:
+  - {id: 1,  stage: "Pre-Due opening: 1-5 Jan / 6-10 Jan", status: pending,
+     script: "Your EMI of Rs {emi_amount} is due on {due date}. Please keep the amount in your account so the auto-debit goes through."}
+  - {id: 2,  stage: "Pre-Due push, if a later date is given", status: pending,
+     script: "The EMI is due on {due date}. A later payment can bounce and add a penalty. Can you keep the amount ready by {due date}?"}
+  - {id: 3,  stage: "1A Pre-Representation: 6-9 Jan / 11-14 Jan", status: pending,
+     script: "Your EMI of Rs {emi_amount} has bounced. It will be presented again on {10 Jan / 15 Jan}. Please keep the full amount in your account to avoid penalty."}
+  - {id: 4,  stage: "1B Post-Representation: 10-11 Jan / 15-16 Jan", status: pending,
+     script: "Your EMI of Rs {emi_amount} bounced again on {10 Jan / 15 Jan}. Please pay it today."}
+  - {id: 5,  stage: "Cash offered (1B and DPD bots)", status: pending,
+     script: "Thank you. We will send our representative to collect the cash."}
+  - {id: 6,  stage: "1C Charges awareness: 12-31 Jan / 17-31 Jan", status: pending,
+     script: "Because your EMI bounced, charges of Rs {total_charges} have been added. Rs {waiver_amount} of this can be waived, but only if your next EMIs are paid on time."}
+  - {id: 7,  stage: "1C closing reminder", status: pending,
+     script: "Remember, the waiver of Rs {waiver_amount} applies only if your next EMIs are paid on time."}
+  - {id: 8,  stage: "1C asks for a bigger waiver", status: pending,
+     script: "I cannot change the waiver on this call, but I will raise your request with our team."}
+  - {id: 9,  stage: "CIBIL nudge (all stages)", status: pending,
+     script: "If EMIs are not paid on time, your CIBIL score will be affected and you may not get a loan in future."}
+  - {id: 10, stage: "Penalty nudge (all stages)", status: pending,
+     script: "If the EMI bounces, you pay a penalty. If you pay on time, the penalty is waived."}
+  - {id: 11, stage: "Broken promise (all bots)", status: pending,
+     script: "Last time you committed to pay on {last date}, but we have not received the payment yet."}
+  - {id: 12, stage: "Two promises already this month", status: pending,
+     script: "We have already noted two payment dates this month, so I cannot take another date. When can we call you back?"}
+  - {id: 13, stage: "2A Pre-Bounce: 1-4 Feb", status: pending,
+     script: "You have {n} EMI(s) overdue. Rs {total_overdue} will be presented on {5 Feb / 10 Feb}. Please keep the full amount in your account, or pay now."}
+  - {id: 14, stage: "2B reminder: 3-15 Feb", status: pending,
+     script: "Nudges 9 and 10 (CIBIL and penalty), then a request to pay Rs {total_overdue} today."}
+  - {id: 15, stage: "2B legal warning: 16-25 Feb", status: pending, compliance: true,
+     script: "If the overdue amount is not paid, Vastu may start legal action under Section 25."}
+  - {id: 16, stage: "2B field visit: 26-28 Feb", status: pending, compliance: true,
+     script: "Please pay immediately to avoid a field visit and charges of Rs {total_charges}."}
+  - {id: 17, stage: "3A Pre-Bounce: 1-4 Mar", status: pending,
+     script: "Same as 13, said with urgency: two EMIs are now overdue."}
+  - {id: 18, stage: "3B legal warning: 16-31 Mar", status: pending, compliance: true,
+     script: "If the overdue amount is not paid, Vastu may start legal action under the SARFAESI Act."}
+  - {id: 19, stage: "Cycle cleared (2B / 3B)", status: pending,
+     script: "Thank you, we have received your payment. Please keep paying on time."}
+  - {id: 20, stage: "Borrower has died (all bots)", status: pending,
+     script: "I am sorry for your loss. We will not discuss payment now; our team will get in touch with the family later."}

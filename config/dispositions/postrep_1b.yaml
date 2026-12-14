@@ -1,0 +1,36 @@
+bot: postrep_1b
+note: Priority order, highest first. Best call per loan per day wins; ties go to the latest call.
+best_of_day: priority
+priority:
+- death_case
+- medical_issue
+- abused
+- wrong_phone_number
+- paid_after_bounce
+- cash_collection
+- will_pay_now
+- future_ptp
+- bounce_reason_dispute
+- will_not_pay
+- non_committal
+- loan_closed
+- disbursement_related_issue
+- dispute
+- call_back
+- left_message
+- human_callback
+- call_disconnected
+- no_response
+- na
+positive:
+- paid_after_bounce
+- cash_collection
+- will_pay_now
+- future_ptp
+flags:
+- ptp_date
+- cash_collection
+followups:
+  cash_collection: field_pickup
+  death_case: dnc
+  human_callback: callback
