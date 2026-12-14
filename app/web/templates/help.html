@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% block body %}
-<h1>Help</h1>
+<h1>{{ icon('help', 26) }} Help</h1>
 
 <div class="card">
- <h2>Create an outbound campaign</h2>
+ <h2>{{ icon('megaphone') }} Create an outbound campaign</h2>
  <ol>
   <li>On the home screen, upload the customer list exactly as Vastu sent it (CSV or Excel). If the Excel file has a password, type it in the password box. The password is not saved.</li>
   <li>The dashboard picks the agent from the data (for example Bucket X Calling for a Risk-X list) and says why. If it is wrong, pick the right agent and click <b>Change agent</b>.</li>
@@ -15,7 +15,7 @@
 </div>
 
 <div class="card">
- <h2>Make the end-of-day report</h2>
+ <h2>{{ icon('chart') }} Make the end-of-day report</h2>
  <ol>
   <li><b>Reports</b> page: pick the call, the call date, and upload the call list you used. Click <b>Upload call list</b>.</li>
   <li>When calling is over, wait 15 minutes. On the calling platform, open the campaign and download the <b>unified report</b> CSV.
@@ -26,7 +26,7 @@
 </div>
 
 <div class="card">
- <h2>Make the upload file</h2>
+ <h2>{{ icon('file') }} Make the upload file</h2>
  <ol>
   <li><b>Upload files</b> page: pick the call and the call date, and upload the customer list exactly as Vastu sent it
       (CSV or Excel). If the Excel file has a password, type it in the password box. The password is not saved.</li>
@@ -45,7 +45,7 @@
 </div>
 
 <div class="card">
- <h2>Who gets called when</h2>
+ <h2>{{ icon('calendar') }} Who gets called when</h2>
  <ul>
   <li><b>Pre-Due reminder</b>: the 4 days before the due date (1st to 4th, or 6th to 9th).</li>
   <li><b>Overdue customers</b>: from the 1st of the month until the presentation date.</li>
@@ -58,7 +58,7 @@
 </div>
 
 <div class="card">
- <h2>What is in the report</h2>
+ <h2>{{ icon('list') }} What is in the report</h2>
  <ul>
   <li><b>Pivot sheet</b>: how many customers had each result, connected vs not connected, and not connected split into No Answer, Busy and Call Failed.</li>
   <li><b>Final sheet</b>: one row per customer: loan, name, state, language, EMI, due date, phone, connected or not, best result, what happened each day, and the promised date (PTP Date).</li>
@@ -68,7 +68,7 @@
 </div>
 
 <div class="card">
- <h2>If something goes wrong</h2>
+ <h2>{{ icon('alert') }} If something goes wrong</h2>
  <ul>
   <li><b>"This results file is from another bot"</b>: you downloaded the wrong campaign. Download the right one.</li>
   <li><b>"This file has no calls on ..."</b>: the call date in step 1 is wrong, or it is the wrong day's file.</li>
@@ -78,7 +78,7 @@
 </div>
 
 <div class="card">
- <h2>Scripts</h2>
+ <h2>{{ icon('file') }} Scripts</h2>
  <p style="margin:0">Keep each call's script on the <b>Scripts</b> page. Upload a new version when the wording changes, and set its status:
  Draft, Sent to Vastu, Approved by Vastu. Uploading a script does not change the bot on the calling platform.</p>
 </div>

@@ -42,6 +42,8 @@ DRAFTS = ROOT / "out" / "uploads"
 MAX_ISSUES_SHOWN = 500
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+from app.web.icons import icon  # noqa: E402
+templates.env.globals["icon"] = icon
 templates.env.globals["show_scripts"] = False      # Scripts page hidden from the menu for now (still at /scripts)
 templates.env.globals["show_upload_files"] = False # "Upload files" (make the file by hand) hidden for now (still at /sarvam-file)
 

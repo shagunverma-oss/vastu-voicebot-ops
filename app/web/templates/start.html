@@ -1,72 +1,78 @@
 {% extends "base.html" %}{% block body %}
 {% if step == "upload" %}
-<h1>Create an outbound campaign</h1>
+<h1>{{ icon('megaphone', 26) }} Create an outbound campaign</h1>
 <p class="sub">Upload the customer list from Vastu as it is. The dashboard picks the right agent from the data,
 matches the columns and sets up the campaign. You check it and press Start. The report comes back here.</p>
 
 <div class="card">
+ <h2><span class="n">1</span> Upload the customer list</h2>
  <form method="post" action="/start" enctype="multipart/form-data">
-  <label>Customer list (CSV or Excel)</label><input type="file" name="file" accept=".csv,.xlsx" required>
-  <label>Password <span class="note">(only if the Excel file has one; it is not saved)</span></label>
-  <input type="password" name="password" autocomplete="off">
-  <p><button class="big">Upload</button></p>
+  <label class="drop">{{ icon('upload', 28) }}<span>Customer list (CSV or Excel)<br>
+   <input type="file" name="file" accept=".csv,.xlsx" required></span></label>
+  <label>{{ icon('lock', 16) }} Password <span class="note">(only if the Excel file has one; it is not saved)</span></label>
+  <input type="password" name="password" autocomplete="off" placeholder="Leave empty if there is none">
+  <div class="actions"><button class="big">{{ icon('upload') }} Upload</button></div>
  </form>
 </div>
 
 <div class="card">
- <h2>Campaigns</h2>
+ <h2>{{ icon('list') }} Campaigns</h2>
  {% if recent %}
  <table>
   <tr><th>Created</th><th>Call</th><th>Call date</th><th>Customers</th><th>Where it is</th><th></th></tr>
   {% for r in recent %}{% set c = r.c %}<tr>
    <td>{{ c.created_at.strftime('%d %b %H:%M') }}</td>
-   <td>{% if c.mode == 'test' %}<span class="pill grey">TEST</span> {% endif %}{{ r.type }}</td>
+   <td>{% if c.mode == 'test' %}<span class="pill info">{{ icon('flask', 13) }} TEST</span> {% endif %}{{ r.type }}</td>
    <td>{{ c.call_date.strftime('%d %b') }}</td>
    <td>{{ "{:,}".format(c.customers) }}</td>
    <td>{% set label = {'starting':'Starting','scheduled':'Waiting to start','calling':'Calling','finishing':'Calls over, report coming','report_ready':'Report ready','failed':'Not started'}[c.status] %}
-     <span class="pill {{ 'good' if c.status == 'report_ready' else ('error' if c.status == 'failed' else 'warning') }}">{{ label }}</span></td>
-   <td>{% if c.report_run_id and c.status == 'report_ready' %}<a href="/reports/{{ c.report_run_id }}/download">Download report</a> &middot; {% endif %}
-     <a href="/campaigns/{{ c.id }}">Open</a></td>
+     {% if c.status == 'report_ready' %}<span class="pill good">{{ icon('check', 13) }} {{ label }}</span>
+     {% elif c.status == 'failed' %}<span class="pill error">{{ icon('alert', 13) }} {{ label }}</span>
+     {% else %}<span class="pill info">{{ icon('clock', 13) }} {{ label }}</span>{% endif %}</td>
+   <td style="text-align:right;white-space:nowrap">{% if c.report_run_id and c.status == 'report_ready' %}<a class="btn" href="/reports/{{ c.report_run_id }}/download">{{ icon('download', 16) }} Download report</a> {% endif %}
+     <a class="btn light" href="/campaigns/{{ c.id }}">Open {{ icon('arrow', 16) }}</a></td>
   </tr>{% endfor %}
  </table>
  {% else %}<p class="note">No campaigns created from the dashboard yet.</p>{% endif %}
 </div>
 
 {% else %}
-<p class="note"><a href="/">&larr; Start again with another file</a></p>
-<h1>{{ filename }}</h1>
+<a class="back" href="/">{{ icon('back', 16) }} Start again with another file</a>
+<h1>{{ icon('file', 24) }} {{ filename }}</h1>
+<p class="sub">Calls on {{ call_date.strftime('%d %b %Y') }}</p>
 
-<div class="card">
- <h2>Agent</h2>
+<div class="card {{ 'done' if step == 'check' }}">
+ <h2><span class="n">1</span> {{ icon('bot') }} Agent</h2>
  <form method="get" action="/start/{{ file_id }}">
   <input type="hidden" name="date" value="{{ call_date.isoformat() }}">
   {% if step == "pick" %}
-   <p class="bad" style="font-size:17px">The file doesn't make it clear which agent should call it.</p>
-   <p>Please pick the agent:</p>
-   <select name="pick" required><option value="">- choose -</option>
-    {% for a in choices %}<option value="{{ a.value }}">{{ a.label }}</option>{% endfor %}</select>
-   <button>Use this agent</button>
+   <div class="alert">{{ icon('alert') }}<div>The file doesn't make it clear which agent should call it. Please pick the agent.</div></div>
+   <div class="edit"><div class="edit-head">{{ icon('edit', 16) }} Pick the agent</div>
+    <select name="pick" required><option value="">- choose -</option>
+     {% for a in choices %}<option value="{{ a.value }}">{{ a.label }}</option>{% endfor %}</select>
+    <div class="actions"><button>{{ icon('check', 16) }} Use this agent</button></div></div>
   {% else %}
    {% if not picked %}
-   <p style="font-size:17px">Picked: <b>{{ agent.name }}{% if st.agent_version %} &middot; v{{ st.agent_version }}{% endif %}</b>,
-    for {{ bot_name }} lists, because {{ guess.reasons|join('; ') }}.</p>
-   <p>Is this the right agent? If not, pick another:</p>
+   <p class="big-line">{{ icon('check', 20, 'ok') }}<span>Picked: <b>{{ agent.name }}{% if st.agent_version %} &middot; v{{ st.agent_version }}{% endif %}</b>, for {{ bot_name }} lists.</span></p>
+   <p class="note" style="margin-top:-4px">Why: because {{ guess.reasons|join('; ') }}.</p>
+   <p style="margin-bottom:0"><b>Is this the right agent?</b> If not, pick another:</p>
    {% else %}
-   <p style="font-size:17px">Agent: <b>{{ agent.name }}{% if st.agent_version %} &middot; v{{ st.agent_version }}{% endif %}</b> ({{ bot_name }}).
-    <span class="note">You picked this.</span></p>
+   <p class="big-line">{{ icon('check', 20, 'ok') }}<span>Agent: <b>{{ agent.name }}{% if st.agent_version %} &middot; v{{ st.agent_version }}{% endif %}</b> ({{ bot_name }}). <span class="note">You picked this.</span></span></p>
    {% endif %}
-   <select name="pick">{% for a in choices %}<option value="{{ a.value }}" {{ 'selected' if a.value == chosen }}>{{ a.label }}</option>{% endfor %}</select>
-   <button class="light">Change agent</button>
+   <div class="edit"><div class="edit-head">{{ icon('edit', 16) }} Change the agent</div>
+    <select name="pick">{% for a in choices %}<option value="{{ a.value }}" {{ 'selected' if a.value == chosen }}>{{ a.label }}</option>{% endfor %}</select>
+    <button class="light">{{ icon('refresh', 16) }} Change agent</button></div>
   {% endif %}
  </form>
 </div>
 
 {% if step == "check" %}
-<div class="card">
- <h2>Customers</h2>
+<div class="card {{ 'done' if not res.missing_headers }}">
+ <h2><span class="n">2</span> {{ icon('users') }} Customers</h2>
  {% if res.missing_headers %}
-  <p class="bad" style="font-size:17px">{{ res.missing_headers|length }} column{{ 's' if res.missing_headers|length > 1 }} could not be found.</p>
-  <form method="post" action="/start/{{ file_id }}/match">
+  <div class="alert">{{ icon('alert') }}<div>{{ res.missing_headers|length }} column{{ 's' if res.missing_headers|length > 1 }} could not be found. Tell the dashboard which column to use.</div></div>
+  <form method="post" action="/start/{{ file_id }}/match" class="edit">
+   <div class="edit-head">{{ icon('edit', 16) }} Match the columns</div>
    <input type="hidden" name="bot" value="{{ bot }}"><input type="hidden" name="agent" value="{{ st.agent_id }}">
    <input type="hidden" name="call_date" value="{{ call_date.isoformat() }}">
    {% for h in res.missing_headers %}
@@ -74,20 +80,20 @@ matches the columns and sets up the campaign. You check it and press Start. The 
    <select name="map:{{ h }}" required><option value="">- choose -</option>{% for u in res.unmapped %}<option>{{ u }}</option>{% endfor %}</select>
    {% endfor %}
    <p class="note">The dashboard remembers this for files with the same columns.</p>
-   <p><button>Use these columns</button></p>
+   <div class="actions"><button class="big">{{ icon('check') }} Use these columns</button></div>
   </form>
  {% else %}
-  <p class="ok" style="font-size:17px">{{ "{:,}".format(ready_count) }} customers ready to call.</p>
+  <p class="big-line ok">{{ icon('check', 20) }} {{ "{:,}".format(ready_count) }} customers ready to call.</p>
   {% if earlier %}<p>Left out because of earlier calls:
    {% for what, n in earlier %}{{ what }} <b>{{ "{:,}".format(n) }}</b>{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
   {% if left - (earlier|sum(attribute=1)) > 0 %}
-  <p class="bad">{{ "{:,}".format(left - (earlier|sum(attribute=1))) }} left out because of a problem in the row.</p>{% endif %}
-  {% if left %}<p><a href="/sarvam-file/{{ left_id }}/download">Download the customers left out, with the reason for each</a></p>{% endif %}
-  {% if shared %}<p class="note">{{ "{:,}".format(shared) }} mobile number{{ 's are' if shared > 1 else ' is' }} shared by more than one loan. Each loan still gets its own call.</p>{% endif %}
+  <div class="alert">{{ icon('alert') }}<div>{{ "{:,}".format(left - (earlier|sum(attribute=1))) }} left out because of a problem in the row.</div></div>{% endif %}
+  {% if left %}<p><a class="btn light" href="/sarvam-file/{{ left_id }}/download">{{ icon('download', 16) }} Download the customers left out, with the reason for each</a></p>{% endif %}
+  {% if shared %}<p class="note">{{ icon('info', 14) }} {{ "{:,}".format(shared) }} mobile number{{ 's are' if shared > 1 else ' is' }} shared by more than one loan. Each loan still gets its own call.</p>{% endif %}
   <details><summary>How the columns were matched</summary>
    <table style="margin-top:8px"><tr><th>Column needed</th><th>Your column</th><th>How</th></tr>
    {% for h in headers %}<tr><td>{{ h }}</td><td>{{ res.header_map.get(h, '') or '-' }}</td>
-    <td>{% set how = res.how.get(h, '') %}<span class="pill {{ 'warning' if how == 'values' else 'good' }}">{{ how_text[how] }}</span></td></tr>{% endfor %}
+    <td>{% set how = res.how.get(h, '') %}<span class="pill {{ 'error' if how == 'values' else 'good' }}">{{ how_text[how] }}</span>{% if how == 'values' %} <span class="bad">please check</span>{% endif %}</td></tr>{% endfor %}
    </table></details>
  {% endif %}
 </div>
@@ -96,51 +102,54 @@ matches the columns and sets up the campaign. You check it and press Start. The 
 <form method="post" action="/start/{{ file_id }}/launch">
 <input type="hidden" name="bot" value="{{ bot }}"><input type="hidden" name="agent" value="{{ st.agent_id }}">
 <div class="card">
- <h2>Configuration</h2>
- <div class="kv">
-  <div>Campaign name</div><div>{{ st.name or default_name }}</div>
-  <div>Agent</div><div><b>{{ agent.name }}</b>{% if st.agent_version %} &middot; v{{ st.agent_version }}{% else %} <span class="bad">version needed</span>{% endif %}</div>
-  <div>Connection</div><div>1 connection &middot; {{ numbers|length }} number{{ 's' if numbers|length != 1 }} &middot; {{ numbers|join(', ') }}</div>
-  <div>Schedule</div><div>{{ st.start_time }}&ndash;{{ st.end_time }} &middot; Every day</div>
-  <div>CPS</div><div>{{ st.calls_per_second|round(1)|string|replace('.0', '') }} calls/sec</div>
-  <div>Retries</div><div>{{ retries_text }}{% if st.retries and st.retry_short_calls %} &middot; calls under {{ st.short_call_seconds }} s tried again{% endif %}</div>
-  <div>Start time</div><div>{{ call_date.strftime('%d %b %Y') }}, {{ st.start_time }} <span class="note">(or about 5 minutes after Start, if later)</span></div>
-  <div>End time</div><div>{{ call_date.strftime('%d %b %Y') }}, {{ st.end_time }}</div>
+ <h2><span class="n">3</span> {{ icon('list') }} Configuration</h2>
+ <div class="cfg">
+  {{ icon('tag') }}<div class="k">Campaign name</div><div class="v">{{ st.name or default_name }}</div>
+  {{ icon('bot') }}<div class="k">Agent</div><div class="v">{{ agent.name }}{% if st.agent_version %} &middot; v{{ st.agent_version }}{% else %} <span class="pill error">{{ icon('alert', 13) }} version needed</span>{% endif %}</div>
+  {{ icon('link') }}<div class="k">Connection</div><div class="v">1 connection &middot; {{ numbers|length }} number{{ 's' if numbers|length != 1 }} &middot; {{ numbers|join(', ') }}</div>
+  {{ icon('clock') }}<div class="k">Schedule</div><div class="v">{{ st.start_time }}&ndash;{{ st.end_time }} &middot; Every day</div>
+  {{ icon('zap') }}<div class="k">CPS</div><div class="v">{{ st.calls_per_second|round(1)|string|replace('.0', '') }} calls/sec</div>
+  {{ icon('repeat') }}<div class="k">Retries</div><div class="v">{{ retries_text }}{% if st.retries and st.retry_short_calls %} &middot; calls under {{ st.short_call_seconds }} s tried again{% endif %}</div>
+  {{ icon('calendar') }}<div class="k">Start time</div><div class="v">{{ call_date.strftime('%d %b %Y') }}, {{ st.start_time }} <span class="note">(or about 5 minutes after Start, if later)</span></div>
+  {{ icon('calendar') }}<div class="k">End time</div><div class="v">{{ call_date.strftime('%d %b %Y') }}, {{ st.end_time }}</div>
  </div>
- <details style="margin-top:8px"><summary>Change settings</summary>
-  <div class="kv" style="margin-top:10px">
-   <div>Campaign name</div><div><input type="text" name="name" value="{{ st.name }}" placeholder="{{ default_name }}" maxlength="50"></div>
-   <div>Agent version</div><div><input type="number" name="agent_version" min="1" value="{{ st.agent_version or '' }}"> <span class="note">the committed version</span></div>
-   <div>Call date</div><div><input type="date" name="call_date" value="{{ call_date.isoformat() }}"></div>
-   <div>Calling hours</div><div><input type="time" name="start_time" value="{{ st.start_time }}"> to <input type="time" name="end_time" value="{{ st.end_time }}"></div>
-   <div>Retries</div><div><input type="number" name="retries" min="0" max="5" value="{{ st.retries }}"> <span class="note">0 to 5, when not answered, busy or failed</span></div>
-   <div>Gap between tries</div><div><input type="number" name="retry_gap_minutes" min="30" max="600" value="{{ st.retry_gap_minutes }}"> minutes</div>
-   <div>Short calls</div><div><label style="display:inline;font-weight:400"><input type="checkbox" name="retry_short_calls" {{ 'checked' if st.retry_short_calls }}>
-     also try again calls shorter than</label> <input type="number" name="short_call_seconds" min="10" max="120" value="{{ st.short_call_seconds }}"> seconds</div>
-   <div>CPS</div><div><input type="number" name="calls_per_second" min="0.5" max="5" step="0.5" value="{{ st.calls_per_second }}"> calls per second</div>
+ <details class="toggle" style="margin-top:14px"><summary>{{ icon('edit', 16) }} Change settings</summary>
+  <div class="edit">
+   <div class="edit-head">{{ icon('edit', 16) }} You can change these. They apply when you press Start.</div>
+   <div class="kv">
+    <div>Campaign name</div><div><input type="text" name="name" value="{{ st.name }}" placeholder="{{ default_name }}" maxlength="50"></div>
+    <div>Agent version</div><div><input type="number" name="agent_version" min="1" value="{{ st.agent_version or '' }}"> <span class="note">the committed version</span></div>
+    <div>Call date</div><div><input type="date" name="call_date" value="{{ call_date.isoformat() }}"></div>
+    <div>Calling hours</div><div><input type="time" name="start_time" value="{{ st.start_time }}"> to <input type="time" name="end_time" value="{{ st.end_time }}"></div>
+    <div>Retries</div><div><input type="number" name="retries" min="0" max="5" value="{{ st.retries }}"> <span class="note">0 to 5, when not answered, busy or failed</span></div>
+    <div>Gap between tries</div><div><input type="number" name="retry_gap_minutes" min="30" max="600" value="{{ st.retry_gap_minutes }}"> minutes</div>
+    <div>Short calls</div><div><label style="display:inline;font-weight:400;margin:0"><input type="checkbox" name="retry_short_calls" {{ 'checked' if st.retry_short_calls }}>
+      also try again calls shorter than</label> <input type="number" name="short_call_seconds" min="10" max="120" value="{{ st.short_call_seconds }}"> seconds</div>
+    <div>CPS</div><div><input type="number" name="calls_per_second" min="0.5" max="5" step="0.5" value="{{ st.calls_per_second }}"> calls per second</div>
+   </div>
+   <p class="note">The defaults are what the team used on its own campaigns.</p>
   </div>
-  <p class="note">The defaults are what the team used on its own campaigns. Changes apply when you press Start.</p>
  </details>
 </div>
 
 <div class="card">
- <h2>Start</h2>
+ <h2><span class="n">4</span> {{ icon('play') }} Start</h2>
  {% if rd.mode == 'test' %}
-  <div class="banner test">TEST campaign. It calls only your team's {% if rd.numbers %}{{ rd.numbers|length }} number{{ 's' if rd.numbers|length != 1 }},
+  <div class="banner test">{{ icon('flask') }}<div>TEST campaign. It calls only your team's {% if rd.numbers %}{{ rd.numbers|length }} number{{ 's' if rd.numbers|length != 1 }},
    using the details of the first {{ rd.numbers|length }} customer{{ 's' if rd.numbers|length != 1 }} in the list{% else %}numbers, using the details of the first few customers in the list{% endif %}. No customer is called.
-   Test calls are kept out of the call history, so they never change who is called next.</div>
+   Test calls are kept out of the call history, so they never change who is called next.</div></div>
   {% if test_preview is not none and rd.numbers %}<p class="note">Test calls: {% for r in test_preview.to_dict('records') %}{{ r['Customer Name'] }} ({{ r['LANGUAGE'] }}) to ...{{ r['Customer contact no.'][-4:] }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
  {% else %}
-  <div class="banner live">This campaign calls {{ "{:,}".format(ready_count) }} real customers.</div>
+  <div class="banner live">{{ icon('alert') }}<div>This campaign calls {{ "{:,}".format(ready_count) }} real customers.</div></div>
  {% endif %}
- {% if already %}<p class="bad">This list was already started for this date: <a href="/campaigns/{{ already.id }}">see campaign</a>.</p>{% endif %}
+ {% if already %}<div class="alert">{{ icon('alert') }}<div>This list was already started for this date: <a href="/campaigns/{{ already.id }}">see campaign</a>.</div></div>{% endif %}
  {% if rd.problems %}
-  <p class="bad">Start is off until this is fixed:</p><ul>{% for p in rd.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  <div class="alert">{{ icon('alert') }}<div><b>Start is off until this is fixed:</b><ul>{% for p in rd.problems %}<li>{{ p }}</li>{% endfor %}</ul></div></div>
  {% endif %}
- <p><label style="font-weight:400"><input type="checkbox" name="confirm" value="yes" {{ 'disabled' if rd.problems or already }}>
-  I have checked this: the agent, the number of customers and the configuration are right.</label></p>
- <p><button class="big" {{ 'disabled' if rd.problems or already }}>Start {{ 'test ' if rd.mode == 'test' }}campaign</button></p>
- <p class="note">The report appears on the home screen about 15 minutes after the last call.</p>
+ <label class="check"><input type="checkbox" name="confirm" value="yes" {{ 'disabled' if rd.problems or already }}>
+  <span>I have checked this: the agent, the number of customers and the configuration are right.</span></label>
+ <div class="actions"><button class="big" {{ 'disabled' if rd.problems or already }}>{{ icon('play') }} Start {{ 'test ' if rd.mode == 'test' }}campaign</button>
+  <span class="note">{{ icon('info', 14) }} The report appears on the home screen about 15 minutes after the last call.</span></div>
 </div>
 </form>
 {% endif %}
