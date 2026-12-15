@@ -13,6 +13,7 @@
 </div>
 
 <div class="card">
+ {% if error %}<div class="alert">{{ icon('alert') }}<div>{{ error }}</div></div>{% endif %}
  {% if c.status == 'failed' %}<div class="alert">{{ icon('alert') }}<div>{{ c.message }}</div></div>
  {% elif c.message and c.message.startswith('Waiting:') %}<div class="alert">{{ icon('alert') }}<div>{{ c.message }}</div></div>
  {% else %}<p class="big-line">{{ icon('info', 20) }} {{ c.message or '' }}</p>{% endif %}
@@ -23,7 +24,15 @@
   </div>{% endif %}
   {% if run.report_file_id %}<div class="actions"><a class="btn big" href="/reports/{{ run.id }}/download">{{ icon('download') }} Download report</a>
    <a href="/reports/{{ run.id }}">See the report details</a></div>{% endif %}
- {% elif refresh %}<p class="note">{{ icon('refresh', 14) }} This page updates by itself every minute.</p>{% endif %}
+ {% else %}
+  {% if c.status in ('calling', 'finishing') %}
+  <form method="post" action="/campaigns/{{ c.id }}/report-now" class="actions" style="margin-top:12px">
+   <button type="submit" class="{{ '' if c.status == 'finishing' else 'light' }}">{{ icon('zap', 16) }} Make the report now</button>
+   <span class="note">{% if c.status == 'finishing' %}No need to wait. Results of calls from the last few minutes may still be missing.{% else %}Only once the campaign is stopped on the calling platform.{% endif %}</span>
+  </form>
+  {% endif %}
+  {% if refresh %}<p class="note">{{ icon('refresh', 14) }} This page updates by itself every minute.</p>{% endif %}
+ {% endif %}
 </div>
 
 <div class="card">

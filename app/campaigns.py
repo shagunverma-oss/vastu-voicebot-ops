@@ -397,6 +397,35 @@ def _build_report(s: Session, c: m.CampaignRun, reader: sv.SarvamReader, user: s
     c.message = f"Report ready: {len(frame):,} calls."
 
 
+def report_now(s: Session, c: m.CampaignRun, reader: Optional[sv.SarvamReader] = None,
+               writer: Optional[SarvamCampaigns] = None, now: Optional[dt.datetime] = None,
+               user: str = "dashboard") -> None:
+    """Build the report at once instead of waiting for the usual results wait.
+
+    Only once the calls are over (ended or cancelled on the calling platform): a report made while the
+    campaign is still calling would miss the calls still to come."""
+    if c.status == "report_ready":
+        raise runs.PlainError("The report is already ready.")
+    if c.status not in ("scheduled", "calling", "finishing"):
+        raise runs.PlainError("This campaign has no calls to report on.")
+    cfg = sv.settings()
+    if cfg is None:
+        raise runs.PlainError("The calling platform is not connected. Ask Resollect to add the API key.")
+    now = now or now_ist()
+    reader = reader or sv.SarvamReader(cfg)
+    writer = writer or SarvamCampaigns(cfg)
+    if c.status != "finishing":
+        st = writer.campaign(c.sarvam_campaign_id).get("status")
+        c.sarvam_status = st
+        if st not in ("ended", "cancelled") and now < c.end_at:
+            raise runs.PlainError("The calls are still going. Stop the campaign on the calling platform first, "
+                                  "or wait until it ends.")
+    c.status, c.results_at = "finishing", now
+    _build_report(s, c, reader, user)
+    c.updated_at = now
+    audit(s, user, "system", "campaign_report_built_early", campaign=c.id, run=c.report_run_id)
+
+
 def watch_once(s: Session, reader: Optional[sv.SarvamReader] = None, writer: Optional[SarvamCampaigns] = None,
                now: Optional[dt.datetime] = None, user: str = "dashboard") -> int:
     """Move every running campaign one step on. Returns how many were looked at."""

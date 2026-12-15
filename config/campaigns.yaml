@@ -13,6 +13,11 @@
 # Defaults come from the team's own campaigns (read 14 Dec 2026).
 
 connection_id: Axonwise1m--19e8c8c0-4c36     # "Axonwise1m Resollect"
+
+# Names for agents the Analytics screen shows that are not in the call types below.
+agent_names:
+  Representat-7e4da22e-c407: Representation Calling - Voicebot
+  Bucket-X-PT-d9d68bad-7d95: Bucket X PTP Calling
 phone_numbers: ["+918047169593"]
 timezone: Asia/Kolkata
 days: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]

@@ -24,11 +24,11 @@ from pathlib import Path
 import datetime as dt
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
-from app import campaigns, config, runs, scripts
+from app import analytics, campaigns, config, runs, scripts
 from app.sarvam import client as sarvam
 from app.db import models as m
 from app.db.session import (ROOT, audit, get_sessionmaker, save_mapping, saved_mapping, session_scope,
@@ -57,8 +57,10 @@ async def lifespan(_app):
     with session_scope() as s:
         sync_registry(s)
     stop = _start_watcher()
+    stop_a = _start_analytics()
     yield
     stop.set()
+    stop_a.set()
 
 
 def _start_watcher():
@@ -81,6 +83,44 @@ def _start_watcher():
 
 
 WATCH_SECONDS = 120
+ANALYTICS_SECONDS = 60
+_sync_lock = __import__("threading").Lock()
+
+
+def _sync_analytics() -> dict:
+    """One read-only copy of campaigns and call attempts. One at a time."""
+    from app.sarvam.campaigns import SarvamCampaigns
+    cfg = sarvam.settings()
+    if cfg is None:
+        raise runs.PlainError("The calling platform is not connected yet.")
+    if not _sync_lock.acquire(blocking=False):
+        return {"busy": True}
+    try:
+        with session_scope() as s:
+            return analytics.sync(s, sarvam.SarvamReader(cfg), SarvamCampaigns(cfg))
+    finally:
+        _sync_lock.release()
+
+
+def _start_analytics():
+    """Every minute: copy new call attempts for the Analytics screen."""
+    import os
+    import threading
+    stop = threading.Event()
+    if os.environ.get("VASTU_WATCH", "1") == "0" or sarvam.settings() is None:
+        return stop
+
+    def loop():
+        while True:
+            try:
+                _sync_analytics()
+            except Exception as e:          # never let it die; the next round tries again
+                print(f"analytics copy: {type(e).__name__}: {e}"[:300])
+            if stop.wait(ANALYTICS_SECONDS):
+                return
+    threading.Thread(target=loop, name="analytics-copy", daemon=True).start()
+    return stop
+
 app = FastAPI(title="Vastu Voicebot Ops", lifespan=lifespan)
 
 
@@ -297,6 +337,23 @@ async def start_launch(request: Request, file_id: int):
 
 @app.get("/campaigns/{campaign_id}", response_class=HTMLResponse)
 def campaign_view(request: Request, campaign_id: int):
+    return _campaign_page(request, campaign_id)
+
+
+@app.post("/campaigns/{campaign_id}/report-now")
+def campaign_report_now(request: Request, campaign_id: int):
+    try:
+        with session_scope() as s:
+            c = s.get(m.CampaignRun, campaign_id)
+            if c is None:
+                raise HTTPException(404, "campaign not found")
+            campaigns.report_now(s, c, user=STUB_USER)
+    except (runs.PlainError, sarvam.SarvamError) as e:
+        return _campaign_page(request, campaign_id, error=str(e))
+    return RedirectResponse(f"/campaigns/{campaign_id}", status_code=303)
+
+
+def _campaign_page(request: Request, campaign_id: int, error: str = ""):
     with session_scope() as s:
         c = s.get(m.CampaignRun, campaign_id)
         if c is None:
@@ -306,7 +363,8 @@ def campaign_view(request: Request, campaign_id: int):
         return templates.TemplateResponse(request, "campaign.html", {
             "nav": "start", "c": c, "type": runs.call_type_name(c.bot), "run": run, "st_words": st.in_words(),
             "agent": campaigns.agent(c.bot, c.app_id),
-            "s": (run.summary if run else None) or None, "refresh": c.status in campaigns.ACTIVE})
+            "s": (run.summary if run else None) or None, "refresh": c.status in campaigns.ACTIVE and not error,
+            "error": error})
 
 
 # ---- Reports
@@ -489,6 +547,29 @@ def scripts_download(script_id: int):
             return FileResponse(runs.file_path(f), filename=f.filename)
         except runs.PlainError as e:
             raise HTTPException(404, str(e))
+
+
+# ---- Analytics
+
+@app.get("/analytics", response_class=HTMLResponse)
+def analytics_view(request: Request):
+    return templates.TemplateResponse(request, "analytics.html", {
+        "nav": "analytics", "ranges": analytics.RANGES, "connected_on": sarvam.settings() is not None})
+
+
+@app.get("/analytics/data")
+def analytics_data(range: str = "today", agent: str = "", start: str = "", end: str = ""):
+    with session_scope() as s:
+        return JSONResponse(analytics.data(s, range, agent, start_day=start, end_day=end))
+
+
+@app.post("/analytics/refresh")
+def analytics_refresh():
+    try:
+        got = _sync_analytics()
+    except Exception as e:
+        return JSONResponse({"ok": False, "message": str(e)[:300]}, status_code=200)
+    return JSONResponse({"ok": True, **got})
 
 
 # ---- Help and Call Lists

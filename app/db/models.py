@@ -310,3 +310,34 @@ class CampaignRun(Base):
     created_at: Mapped[dt.datetime] = _now()
     created_by: Mapped[str] = mapped_column(String(64))
     updated_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime)
+
+
+class PlatformCampaign(Base):
+    """A campaign as the calling platform lists it (any campaign, not only ours)."""
+    __tablename__ = "platform_campaigns"
+    campaign_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    app_id: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(24))                     # scheduled / running / ended / ...
+    start_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime)   # IST, naive
+    seen_at: Mapped[dt.datetime] = mapped_column(DateTime)
+
+
+class CallAttempt(Base):
+    """One dialled call attempt, copied from the platform for the Analytics screen."""
+    __tablename__ = "call_attempts"
+    attempt_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    app_id: Mapped[str] = mapped_column(String(64), index=True)
+    campaign_id: Mapped[str] = mapped_column(String(64), index=True, default="")
+    started_at: Mapped[dt.datetime] = mapped_column(DateTime, index=True)   # IST, naive
+    status: Mapped[str] = mapped_column(String(16))                     # connected / no_answer / busy / failed
+    disposition: Mapped[str] = mapped_column(String(48), default="")
+    duration: Mapped[float] = mapped_column(Float, default=0)
+    loan_no: Mapped[str] = mapped_column(String(64), default="")
+
+
+class AnalyticsSync(Base):
+    """How far each agent's call attempts have been copied."""
+    __tablename__ = "analytics_sync"
+    app_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    synced_until: Mapped[dt.datetime] = mapped_column(DateTime)         # IST, naive

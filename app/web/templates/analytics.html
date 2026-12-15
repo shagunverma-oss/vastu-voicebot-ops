@@ -1,0 +1,324 @@
+{% extends "base.html" %}{% block title %}Analytics{% endblock %}{% block body %}
+<style>
+ .viz{--s1:#257de0;--s2:#f47230;--grid:#e8ebf1;--axis:#c9ced8;--t1:#1b2333;--t2:#5d6677}
+ .filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+ .seg{display:inline-flex;border:1.5px solid var(--primary-line);border-radius:8px;overflow:hidden;background:#fff}
+ .seg button{background:#fff;color:var(--primary);border:0;border-radius:0;box-shadow:none;padding:7px 14px;font-size:14px}
+ .seg button+button{border-left:1.5px solid var(--primary-line)}
+ .seg button.on{background:var(--primary);color:#fff}
+ .filters select{min-width:240px}
+ .dates{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:3px 4px 3px 10px;border:1.5px solid transparent;border-radius:8px}
+ .dates.on{border-color:var(--primary);background:var(--primary-bg);color:var(--primary-d);font-weight:600}
+ .dates input[type=date]{min-width:0;width:150px;padding:6px 8px;font-size:14px}
+ .dates button{padding:6px 12px;font-size:14px}
+ .kpi.good{background:var(--ok-bg);border-color:var(--ok-line)}
+ .kpi.good .k,.kpi.good .v,.kpi.good .s{color:var(--ok)}
+ .livebar{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+ .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 0 0 rgba(22,121,74,.5);animation:pulse 2s infinite}
+ .dot.off{background:#b6bcc8;animation:none}
+ @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,121,74,.45)}70%{box-shadow:0 0 0 8px rgba(22,121,74,0)}100%{box-shadow:0 0 0 0 rgba(22,121,74,0)}}
+ .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+ .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+ .kpi .k{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:600}
+ .kpi .v{font-size:26px;font-weight:700;line-height:1.25;margin-top:4px}
+ .kpi .s{font-size:12px;color:var(--muted)}
+ .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .grid2 .card{margin-bottom:0}
+ .row{margin-bottom:16px}
+ .chart{position:relative;width:100%}
+ .chart svg{width:100%;height:auto;display:block;overflow:visible}
+ .legend{display:flex;gap:16px;font-size:13px;color:var(--t2);margin-top:6px;justify-content:center}
+ .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ .tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+  box-shadow:0 4px 14px rgba(20,30,60,.12);font-size:13px;z-index:10;display:none;min-width:140px}
+ .tip .h{font-weight:700;margin-bottom:4px}
+ .tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+ .tip .r span{display:flex;align-items:center;gap:6px;color:var(--t2)}
+ .tip .r i{display:inline-block;width:12px;height:2px;border-radius:1px}
+ .empty{color:var(--muted);font-size:14px;padding:30px 0;text-align:center}
+ .live-pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--ok);background:var(--ok-bg);padding:2px 10px;border-radius:12px}
+ @media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+ @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.livebar{margin-left:0}}
+</style>
+
+<h1>{{ icon('chart', 26) }} Analytics</h1>
+<p class="sub">Live numbers from the calling platform, for every campaign. The screen updates every 30 seconds.</p>
+
+{% if not connected_on %}
+<div class="alert">{{ icon('alert') }}<div>The calling platform is not connected, so there is nothing new to show. Ask Resollect to add the API key.</div></div>
+{% endif %}
+
+<div class="viz">
+<div class="filters">
+ <div class="seg" id="ranges">{% for k, v in ranges.items() %}<button type="button" data-r="{{ k }}" class="{{ 'on' if loop.first }}">{{ v }}</button>{% endfor %}</div>
+ <form class="dates" id="dates" autocomplete="off">
+  <label for="d-from">From</label><input type="date" id="d-from" required>
+  <label for="d-to">to</label><input type="date" id="d-to" required>
+  <button type="submit" class="light">{{ icon('calendar', 15) }} Show</button>
+ </form>
+ <select id="agent" aria-label="Agent"><option value="">All agents</option></select>
+ <div class="livebar"><span class="dot" id="dot"></span><span id="stamp">Loading...</span>
+  <button type="button" class="light" id="refresh" style="padding:6px 12px;font-size:14px">{{ icon('refresh', 15) }} Refresh now</button></div>
+</div>
+<div class="alert" id="err" style="display:none">{{ icon('alert') }}<div id="errtext"></div></div>
+
+<div class="kpis">
+ <div class="kpi"><div class="k">{{ icon('phone', 15) }} Calls attempted</div><div class="v" id="k-att">-</div><div class="s" id="k-att-s">&nbsp;</div></div>
+ <div class="kpi good"><div class="k">{{ icon('check', 15) }} Connected</div><div class="v" id="k-con">-</div><div class="s" id="k-con-s">&nbsp;</div></div>
+ <div class="kpi"><div class="k">{{ icon('chart', 15) }} Pickup rate</div><div class="v" id="k-pick">-</div><div class="s">connected / attempted</div></div>
+ <div class="kpi"><div class="k">{{ icon('users', 15) }} Customers reached</div><div class="v" id="k-reach">-</div><div class="s" id="k-reach-s">&nbsp;</div></div>
+ <div class="kpi"><div class="k">{{ icon('tag', 15) }} Promised to pay</div><div class="v" id="k-ptp">-</div><div class="s">customers</div></div>
+ <div class="kpi"><div class="k">{{ icon('clock', 15) }} Avg talk time</div><div class="v" id="k-talk">-</div><div class="s">connected calls</div></div>
+</div>
+
+<div class="card row">
+ <h2>{{ icon('megaphone') }} Calling now</h2>
+ <div id="live"><p class="note">Loading...</p></div>
+</div>
+
+<div class="grid2 row">
+ <div class="card"><h2>{{ icon('chart') }} Connected vs not connected</h2><p class="note" style="margin-top:-8px">Last 7 campaigns in the range</p>
+  <div class="chart" id="c-camp"></div>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Connected</span><span><i style="background:var(--s2)"></i>Not connected</span></div></div>
+ <div class="card"><h2>{{ icon('chart') }} Pickup rate</h2><p class="note" style="margin-top:-8px">Last 7 campaigns in the range, connected / attempted</p>
+  <div class="chart" id="c-pick"></div></div>
+</div>
+
+<div class="card row">
+ <h2>{{ icon('clock') }} Calls by hour <span class="note" id="hday" style="font-weight:400"></span></h2>
+ <div class="chart" id="c-hour"></div>
+ <div class="legend"><span><i style="background:var(--s1)"></i>Connected</span><span><i style="background:var(--s2)"></i>Not connected</span></div>
+</div>
+
+<div class="grid2 row">
+ <div class="card"><h2>{{ icon('list') }} Results of connected calls</h2><div class="chart" id="c-res"></div></div>
+ <div class="card"><h2>{{ icon('x') }} Why calls did not connect</h2><div class="chart" id="c-nc"></div></div>
+</div>
+
+<div class="card row">
+ <details><summary>See the campaign numbers as a table</summary>
+  <div id="tbl" style="margin-top:10px"></div></details>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+ const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+ const fmt = n => Number(n).toLocaleString('en-IN');
+ const q = new URLSearchParams(location.search);
+ const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+ const state = {range: ['today', '7d', '30d'].includes(q.get('range')) ? q.get('range') : 'today', agent: q.get('agent') || '',
+   start: isDay(q.get('start')) ? q.get('start') : '', end: isDay(q.get('end')) ? q.get('end') : ''};
+ // the preset buttons and the date pickers: only one of them is "on" at a time
+ function showChoice() {
+   const custom = !!(state.start && state.end);
+   document.querySelectorAll('#ranges button').forEach(x => x.classList.toggle('on', !custom && x.dataset.r === state.range));
+   $('dates').classList.toggle('on', custom);
+ }
+ const tip = $('tip');
+ const todayIso = (() => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); })();
+ $('d-from').max = todayIso; $('d-to').max = todayIso;
+ if (state.start && state.end) { $('d-from').value = state.start; $('d-to').value = state.end; }
+ showChoice();
+
+ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+   for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+ const txt = (parent, x, y, s, attrs) => { const t = el('text', Object.assign({x, y, 'font-size': 12, fill: 'var(--t2)'}, attrs || {}), parent); t.textContent = s; return t; };
+ function showTip(ev, head, rows) {
+   tip.replaceChildren();
+   const h = document.createElement('div'); h.className = 'h'; h.textContent = head; tip.appendChild(h);
+   for (const [name, val, color] of rows) {
+     const r = document.createElement('div'); r.className = 'r';
+     const l = document.createElement('span'); if (color) { const i = document.createElement('i'); i.style.background = color; l.appendChild(i); }
+     l.appendChild(document.createTextNode(name)); const b = document.createElement('b'); b.textContent = val;
+     r.append(l, b); tip.appendChild(r);
+   }
+   tip.style.display = 'block';
+   const w = tip.offsetWidth, x = ev.clientX + 14 + w > innerWidth ? ev.clientX - w - 14 : ev.clientX + 14;
+   tip.style.left = x + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
+ }
+ const hideTip = () => { tip.style.display = 'none'; };
+ function nice(max) { if (max <= 0) return [0, 1];
+   const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+   const step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+   return [step, Math.ceil(max / step) * step]; }
+ // a bar with its top corners rounded, sitting on the baseline
+ const bar = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); if (h <= 0) return '';
+   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
+ const hbarPath = (x, y, w, h, r) => { r = Math.min(r, h / 2, w); if (w <= 0) return '';
+   return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; };
+ const empty = (box, msg) => { box.replaceChildren(); const p = document.createElement('p'); p.className = 'empty'; p.textContent = msg; box.appendChild(p); };
+ const short = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+ // "Vastu PDM Calling - 5th Dec - 10th Due" -> "PDM Calling": the part that tells campaigns apart
+ const campShort = n => (n.replace(/^\s*vastu\b[\s-]*/i, '').split(/\s+-\s+/)[0] || n).trim();
+
+ function axisY(svg, L, T, W, H, top, step, suffix) {
+   for (let v = 0; v <= top + 1e-9; v += step) {
+     const y = T + H - H * v / top;
+     el('line', {x1: L, x2: L + W, y1: y, y2: y, stroke: v ? 'var(--grid)' : 'var(--axis)', 'stroke-dasharray': v ? '3 3' : ''}, svg);
+     txt(svg, L - 8, y + 4, fmt(Math.round(v * 10) / 10) + (suffix || ''), {'text-anchor': 'end'});
+   }
+ }
+
+ function columns(box, cats, series, opts) {     // grouped or stacked vertical bars
+   if (!cats.length) return empty(box, opts.none);
+   const VW = Math.max(300, box.clientWidth || 640), VH = 270, L = 52, R = 10, T = 12, B = opts.twoLine ? 46 : 28, W = VW - L - R, H = VH - T - B;
+   const svg = el('svg', {viewBox: `0 0 ${VW} ${VH}`, role: 'img', 'aria-label': opts.label});
+   const max = Math.max(...cats.map(c => opts.stacked ? series.reduce((a, s) => a + c[s.key], 0) : Math.max(...series.map(s => c[s.key]))));
+   const [step, top] = nice(max); axisY(svg, L, T, W, H, top, step);
+   const band = W / cats.length, gap = 2;
+   const group = Math.min(band * 0.7, opts.stacked ? 44 : 30 * series.length + gap);
+   cats.forEach((c, i) => {
+     const x0 = L + band * i + (band - group) / 2;
+     let base = T + H;
+     series.forEach((s, j) => {
+       const v = c[s.key], h = H * v / top;
+       if (opts.stacked) {
+         const hh = Math.max(0, h - (j ? gap : 0));
+         el('path', {d: j === series.length - 1 ? bar(x0, base - h, group, hh, 4) : `M${x0},${base}V${base - hh}H${x0 + group}V${base}Z`, fill: s.color}, svg);
+         base -= h;
+       } else {
+         const w = (group - gap * (series.length - 1)) / series.length;
+         el('path', {d: bar(x0 + j * (w + gap), T + H - h, w, h, 4), fill: s.color}, svg);
+       }
+     });
+     const lab = opts.cat(c);
+     txt(svg, L + band * i + band / 2, T + H + 17, short(lab[0], Math.max(6, Math.floor(band / 6.5))), {'text-anchor': 'middle', fill: 'var(--t1)'});
+     if (lab[1]) txt(svg, L + band * i + band / 2, T + H + 33, lab[1], {'text-anchor': 'middle'});
+     const hit = el('rect', {x: L + band * i, y: T, width: band, height: H, fill: 'transparent', tabindex: 0}, svg);
+     const show = ev => showTip(ev, opts.head(c), series.map(s => [s.name, fmt(c[s.key]), s.color]).concat(opts.extra ? opts.extra(c) : []));
+     hit.addEventListener('pointermove', show); hit.addEventListener('pointerleave', hideTip);
+   });
+   box.replaceChildren(svg);
+ }
+
+ function line(box, cats, key, opts) {
+   if (!cats.length) return empty(box, opts.none);
+   const VW = Math.max(300, box.clientWidth || 640), VH = 270, L = 52, R = 28, T = 16, B = 46, W = VW - L - R, H = VH - T - B;
+   const svg = el('svg', {viewBox: `0 0 ${VW} ${VH}`, role: 'img', 'aria-label': opts.label});
+   const max = Math.max(10, ...cats.map(c => c[key]));
+   const [step, top] = nice(Math.min(100, max * 1.15)); axisY(svg, L, T, W, H, top, step, '%');
+   const xs = cats.map((c, i) => cats.length === 1 ? L + W / 2 : L + 20 + (W - 40) * i / (cats.length - 1));
+   const ys = cats.map(c => T + H - H * c[key] / top);
+   el('path', {d: xs.map((x, i) => (i ? 'L' : 'M') + x + ',' + ys[i]).join(''), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
+   const hair = el('line', {x1: 0, x2: 0, y1: T, y2: T + H, stroke: 'var(--axis)', visibility: 'hidden'}, svg);
+   cats.forEach((c, i) => {
+     el('circle', {cx: xs[i], cy: ys[i], r: 4.5, fill: 'var(--s1)', stroke: '#fff', 'stroke-width': 2}, svg);
+     const lab = opts.cat(c);
+     txt(svg, xs[i], T + H + 17, short(lab[0], Math.max(6, Math.floor(W / cats.length / 6.5))), {'text-anchor': 'middle', fill: 'var(--t1)'});
+     txt(svg, xs[i], T + H + 33, lab[1], {'text-anchor': 'middle'});
+   });
+   const last = cats.length - 1;           // label only the newest point
+   txt(svg, xs[last], ys[last] - 10, cats[last][key] + '%', {'text-anchor': 'middle', fill: 'var(--t1)', 'font-weight': 700});
+   const hit = el('rect', {x: L, y: T, width: W, height: H, fill: 'transparent'}, svg);
+   hit.addEventListener('pointermove', ev => {
+     const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * VW / r.width;
+     let i = 0; xs.forEach((v, j) => { if (Math.abs(v - x) < Math.abs(xs[i] - x)) i = j; });
+     hair.setAttribute('x1', xs[i]); hair.setAttribute('x2', xs[i]); hair.setAttribute('visibility', 'visible');
+     showTip(ev, opts.head(cats[i]), [['Pickup rate', cats[i][key] + '%', 'var(--s1)'], ['Attempted', fmt(cats[i].attempted)], ['Connected', fmt(cats[i].connected)]]);
+   });
+   hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); });
+   box.replaceChildren(svg);
+ }
+
+ function hbars(box, items, color, none) {
+   const total = items.reduce((a, b) => a + b.n, 0);
+   if (!total) return empty(box, none);
+   const VW = Math.max(300, box.clientWidth || 640), rowH = 30, L = Math.min(190, VW * 0.38), R = 100, T = 4, VH = T + rowH * items.length + 4, W = VW - L - R;
+   const svg = el('svg', {viewBox: `0 0 ${VW} ${VH}`, role: 'img'});
+   const max = Math.max(...items.map(i => i.n));
+   items.forEach((it, i) => {
+     const y = T + i * rowH, w = W * it.n / max;
+     txt(svg, L - 10, y + 19, short(it.label, Math.floor(L / 7)), {'text-anchor': 'end', fill: 'var(--t1)', 'font-size': 13});
+     el('path', {d: hbarPath(L, y + 6, Math.max(w, 2), 18, 4), fill: color}, svg);
+     txt(svg, L + Math.max(w, 2) + 8, y + 19, `${fmt(it.n)} · ${Math.round(100 * it.n / total)}%`, {'font-size': 12});
+     const hit = el('rect', {x: 0, y, width: VW, height: rowH, fill: 'transparent'}, svg);
+     hit.addEventListener('pointermove', ev => showTip(ev, it.label, [['Calls', fmt(it.n), color], ['Share', Math.round(100 * it.n / total) + '%']]));
+     hit.addEventListener('pointerleave', hideTip);
+   });
+   box.replaceChildren(svg);
+ }
+
+ function table(rows) {
+   if (!rows.length) return empty($('tbl'), 'No campaigns in this range.');
+   const t = document.createElement('table');
+   const head = ['Campaign', 'Agent', 'First call', 'Last call', 'Attempted', 'Connected', 'Not connected', 'Pickup'];
+   const tr = t.insertRow(); head.forEach(h => { const th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+   rows.slice().reverse().forEach(c => { const r = t.insertRow();
+     [c.name, c.agent, c.day, c.last, fmt(c.attempted), fmt(c.connected), fmt(c.not_connected), c.pickup + '%'].forEach(v => { r.insertCell().textContent = v; }); });
+   $('tbl').replaceChildren(t);
+ }
+
+ function live(rows) {
+   if (!rows.length) return empty($('live'), 'No campaign is calling right now.');
+   const t = document.createElement('table'); const tr = t.insertRow();
+   ['Campaign', 'Agent', 'Status', 'Calls today', 'Connected', 'Pickup', 'Last call'].forEach(h => { const th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+   rows.forEach(c => { const r = t.insertRow(); r.insertCell().textContent = c.name; r.insertCell().textContent = c.agent;
+     const st = r.insertCell(); const p = document.createElement('span'); p.className = c.status === 'Calling' ? 'live-pill' : 'pill grey';
+     if (c.status === 'Calling') { const d = document.createElement('span'); d.className = 'dot'; p.appendChild(d); }
+     p.appendChild(document.createTextNode(c.status)); st.appendChild(p);
+     [fmt(c.attempted), fmt(c.connected), c.pickup + '%', c.last].forEach(v => { r.insertCell().textContent = v; }); });
+   $('live').replaceChildren(t);
+ }
+
+ let render = function (d) {
+   const k = d.kpis;
+   $('k-att').textContent = fmt(k.attempted); $('k-att-s').textContent = d.range_name;
+   if (!(state.start && state.end)) { $('d-from').value = d.start; $('d-to').value = d.end; }
+   $('k-con').textContent = fmt(k.connected); $('k-con-s').textContent = `${fmt(k.attempted - k.connected)} not connected`;
+   $('k-pick').textContent = k.pickup + '%';
+   $('k-reach').textContent = fmt(k.reached); $('k-reach-s').textContent = `of ${fmt(k.called)} called (${k.reached_pct}%)`;
+   $('k-ptp').textContent = fmt(k.promised);
+   $('k-talk').textContent = k.talk ? `${Math.floor(k.talk / 60)}:${String(k.talk % 60).padStart(2, '0')}` : '-';
+   const s1 = 'var(--s1)', s2 = 'var(--s2)';
+   const both = [{name: 'Connected', key: 'connected', color: s1}, {name: 'Not connected', key: 'not_connected', color: s2}];
+   columns($('c-camp'), d.campaigns, both, {twoLine: true, label: 'Connected vs not connected by campaign', none: 'No campaigns in this range.',
+     cat: c => [campShort(c.name), c.day], head: c => `${c.name} (${c.day})`, extra: c => [['Pickup', c.pickup + '%']]});
+   line($('c-pick'), d.campaigns, 'pickup', {label: 'Pickup rate by campaign', none: 'No campaigns in this range.',
+     cat: c => [campShort(c.name), c.day], head: c => `${c.name} (${c.day})`});
+   $('hday').textContent = d.hours_day ? '· ' + d.hours_day : '';
+   columns($('c-hour'), d.hours, both, {stacked: true, label: 'Calls by hour', none: 'No calls in this range.',
+     cat: c => [c.hour], head: c => c.hour, extra: c => [['Total', fmt(c.connected + c.not_connected)]]});
+   hbars($('c-res'), d.results, s1, 'No connected calls in this range.');
+   hbars($('c-nc'), d.not_connected, s2, 'Every call connected, or no calls yet.');
+   live(d.live); table(d.campaigns);
+   const sel = $('agent'), keep = sel.value;
+   if (sel.options.length !== d.agents.length + 1) {
+     sel.length = 1; d.agents.forEach(a => sel.add(new Option(a.name, a.id))); sel.value = keep;
+   }
+   $('stamp').textContent = d.synced ? `Live · last copied from the platform ${d.synced}` : 'Not copied from the platform yet';
+   $('dot').className = d.synced ? 'dot' : 'dot off';
+ }
+
+ async function load() {
+   try {
+     const r = await fetch(`/analytics/data?range=${encodeURIComponent(state.range)}&agent=${encodeURIComponent(state.agent)}` +
+       (state.start && state.end ? `&start=${state.start}&end=${state.end}` : ''));
+     if (!r.ok) throw new Error('The screen could not load the numbers (' + r.status + ').');
+     render(await r.json()); $('err').style.display = 'none';
+   } catch (e) { $('errtext').textContent = e.message; $('err').style.display = 'flex'; $('dot').className = 'dot off'; }
+ }
+ document.querySelectorAll('#ranges button').forEach(b => b.addEventListener('click', () => {
+   document.querySelectorAll('#ranges button').forEach(x => x.classList.toggle('on', x === b)); state.range = b.dataset.r; state.start = state.end = ''; showChoice(); load(); }));
+ $('dates').addEventListener('submit', e => {
+   e.preventDefault();
+   let a = $('d-from').value, b = $('d-to').value;
+   if (!isDay(a) || !isDay(b)) return;
+   if (a > b) { [a, b] = [b, a]; $('d-from').value = a; $('d-to').value = b; }
+   state.start = a; state.end = b; showChoice(); load();
+ });
+ $('agent').addEventListener('change', e => { state.agent = e.target.value; load(); });
+ $('refresh').addEventListener('click', async () => {
+   const b = $('refresh'); b.disabled = true; $('stamp').textContent = 'Copying from the platform...';
+   try { const r = await (await fetch('/analytics/refresh', {method: 'POST'})).json();
+     if (!r.ok) { $('errtext').textContent = r.message; $('err').style.display = 'flex'; } }
+   finally { b.disabled = false; load(); }
+ });
+ let last = null, t = null;
+ const draw = render; render = d => { last = d; draw(d); };
+ addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => last && draw(last), 150); });
+ load(); setInterval(load, 30000);
+})();
+</script>
+{% endblock %}

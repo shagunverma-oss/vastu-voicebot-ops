@@ -53,10 +53,10 @@ class SarvamCampaigns:
             raise self._plain(r, doing)
         return r.json() if r.content else {}
 
-    def _read(self, path: str, doing: str) -> dict:
+    def _read(self, path: str, doing: str, params: Optional[dict] = None) -> dict:
         for attempt in range(4):
             try:
-                r = self.http.get(path)
+                r = self.http.get(path, params=params)
             except httpx.HTTPError:
                 if attempt == 3:
                     raise SarvamError(f"Couldn't reach the calling platform to {doing}.")
@@ -85,6 +85,17 @@ class SarvamCampaigns:
 
     def campaign(self, campaign_id: str) -> dict:
         return self._read(f"/campaigns/{campaign_id}", "check the campaign")
+
+    def all_campaigns(self, limit: int = 100, max_pages: int = 20) -> list[dict]:
+        """Every campaign in the workspace, newest first. Read only."""
+        out: list[dict] = []
+        for page in range(max_pages):
+            body = self._read("/campaigns", "list the campaigns", params={"limit": limit, "offset": page * limit})
+            got = body.get("items") or []
+            out += got
+            if not got or len(out) >= int(body.get("total") or 0):
+                break
+        return out
 
     def cancel(self, campaign_id: str) -> dict:
         return self._write("PUT", f"/campaigns/{campaign_id}/status", "cancel the campaign", json={"action": "cancel"})

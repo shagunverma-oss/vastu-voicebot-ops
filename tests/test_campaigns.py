@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from sqlalchemy import func, select
 
-from app import campaigns as cp
+from app import campaigns as cp, runs
 from app.db import models as m
 from app.sarvam import client as sv
 from app.sarvam.campaigns import SarvamCampaigns
@@ -302,6 +302,40 @@ def test_watch_moves_on_and_builds_a_test_report_outside_the_ledger(db, ready_to
     assert db.scalar(select(func.count()).select_from(m.LoanOutcome)) == 0      # test calls never in the ledger
     q = [r for r in fake.seen if r.url.path.endswith("/attempts")][0]
     assert {"field": "campaign_id", "operator": "equals", "value": "Camp-1"} in json.loads(q.url.params["filter_conditions"])
+
+
+def test_report_now_skips_the_wait_once_calls_are_over(db, ready_to_test):
+    src, ready = _ready(db)
+    fake = FakeSarvam()
+    c = cp.launch(db, src, ready, "legacy_bucketx", dt.date(2026, 12, 13), cp.CampaignSettings.defaults("legacy_bucketx"),
+                  "op", True, writer=writer(fake), now=NOW, sleep=lambda s: None)
+    reader = sv.SarvamReader(CFG, transport=httpx.MockTransport(fake), sleep=lambda s: None)
+    # still calling on the platform: refused, nothing built
+    fake.campaign_status = "active"
+    with pytest.raises(runs.PlainError, match="still going"):
+        cp.report_now(db, c, reader, writer(fake), now=NOW + dt.timedelta(minutes=10))
+    assert c.report_run_id is None
+    # stopped on the platform: built at once, no 15-minute wait
+    fake.campaign_status, fake.attempts = "cancelled", _attempts(fake.cohort_csv)
+    cp.report_now(db, c, reader, writer(fake), now=NOW + dt.timedelta(minutes=11))
+    assert c.status == "report_ready", c.message
+    run = db.get(m.ReportRun, c.report_run_id)
+    assert run.is_test and run.report_file_id and run.summary["loans"] == 2
+    with pytest.raises(runs.PlainError, match="already ready"):
+        cp.report_now(db, c, reader, writer(fake), now=NOW + dt.timedelta(minutes=12))
+
+
+def test_report_now_while_finishing_needs_no_platform_check(db, ready_to_test):
+    src, ready = _ready(db)
+    fake = FakeSarvam()
+    c = cp.launch(db, src, ready, "legacy_bucketx", dt.date(2026, 12, 13), cp.CampaignSettings.defaults("legacy_bucketx"),
+                  "op", True, writer=writer(fake), now=NOW, sleep=lambda s: None)
+    reader = sv.SarvamReader(CFG, transport=httpx.MockTransport(fake), sleep=lambda s: None)
+    fake.campaign_status, fake.attempts = "ended", _attempts(fake.cohort_csv)
+    cp.watch_once(db, reader, writer(fake), now=dt.datetime(2026, 12, 13, 11, 0))
+    assert c.status == "finishing"
+    cp.report_now(db, c, reader, writer(fake), now=dt.datetime(2026, 12, 13, 11, 1))
+    assert c.status == "report_ready" and db.get(m.ReportRun, c.report_run_id).summary["connected"] == 2
 
 
 def test_watch_survives_sarvam_errors(db, ready_to_test):

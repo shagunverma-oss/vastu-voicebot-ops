@@ -113,7 +113,8 @@
 <body><header><a class="brand" href="/">{{ icon('phone', 20) }} Vastu Voicebot</a>
 <nav>
  <a href="/" class="{{ 'on' if nav == 'start' }}">{{ icon('megaphone') }} Create an outbound campaign</a>
- <a href="/reports" class="{{ 'on' if nav == 'reports' }}">{{ icon('chart') }} Reports</a>
+ <a href="/analytics" class="{{ 'on' if nav == 'analytics' }}">{{ icon('chart') }} Analytics</a>
+ <a href="/reports" class="{{ 'on' if nav == 'reports' }}">{{ icon('file') }} Reports</a>
  {% if show_upload_files %}<a href="/sarvam-file" class="{{ 'on' if nav == 'lists' }}">{{ icon('file') }} Upload files</a>{% endif %}
  {% if show_scripts %}<a href="/scripts" class="{{ 'on' if nav == 'scripts' }}">{{ icon('file') }} Scripts</a>{% endif %}
  <a href="/help" class="{{ 'on' if nav == 'help' }}">{{ icon('help') }} Help</a>

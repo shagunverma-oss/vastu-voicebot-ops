@@ -21,6 +21,7 @@ services:
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       SARVAM_ORG_ID: ${SARVAM_ORG_ID:-}
       SARVAM_WORKSPACE_ID: ${SARVAM_WORKSPACE_ID:-}
+      VASTU_TEST_NUMBERS: ${VASTU_TEST_NUMBERS:-}   # team phones for test campaigns
       VASTU_FILES_DIR: /data/files      # uploaded lists, Sarvam results, reports
     volumes: [files:/data/files]        # kept across rebuilds
     ports: ["${VASTU_API_PORT:-8000}:8000"]
