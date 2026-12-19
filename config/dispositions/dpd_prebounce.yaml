@@ -1,15 +1,23 @@
 bot: dpd_prebounce
-note: Priority order, highest first. Best call per loan per day wins; ties go to the latest call.
+note: >
+  Overdue customers before presentation (DPD Pre-Bounce). Priority order, highest first. Best call per loan per day wins; ties go
+  to the latest call. The balance codes (will/already/will not maintain balance)
+  and cash_collection are what the test agent sends (16 Dec 2026 test calls).
 best_of_day: priority
 priority:
 - death_case
 - medical_issue
 - abused
 - wrong_phone_number
+- already_paid
 - paid_after_bounce
 - will_pay_now
+- cash_collection
 - future_ptp
+- already_maintain_balance
+- will_maintain_balance
 - bounce_reason_dispute
+- will_not_maintain_balance
 - will_not_pay
 - non_committal
 - loan_closed
@@ -22,11 +30,19 @@ priority:
 - no_response
 - na
 positive:
+- already_paid
 - paid_after_bounce
+- already_maintain_balance
+- will_maintain_balance
 - will_pay_now
+- cash_collection
 - future_ptp
 flags:
 - ptp_date
+- cash_collection
+- cash_deposit_help
 followups:
+  cash_deposit_help: callback
+  cash_collection: field_pickup
   death_case: dnc
   human_callback: callback

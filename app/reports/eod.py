@@ -61,6 +61,7 @@ EMPTY_SUMMARY = "Customer disconnected early; no conversation recorded."
 # Request sheets: (sheet name, request label, codes, flags)
 REQUESTS = [
     ("Field Collection Requests", "Cash pickup", {"cash_collection"}, {"cash_collection"}),
+    ("Cash Deposit Help", "Help with cash deposit", {"cash_deposit_help"}, {"cash_deposit_help"}),
     ("Callback Requests", "Call back", {"call_back", "human_callback"}, {"human_callback"}),
     ("Waiver Requests", "Waiver", {"waiver_requested"}, {"waiver_requested"}),
 ]
@@ -98,6 +99,35 @@ class EodRow:
     cells: list                                          # per day: label, summary, duration
     ptp_date: str = "-"
     nc_status: str = ""                                  # newest day's not-connected result
+    payment_mode: str = "-"
+
+
+# How the customer said they will pay (agent variable payment_mode). Digital first.
+PAYMENT_MODES = {"app": "Vastu app", "vastu_app": "Vastu app", "upi": "UPI", "net_banking": "Net banking",
+                 "netbanking": "Net banking", "digital": "Digital (mode not said)",
+                 "cash": "Cash pickup", "cash_pickup": "Cash pickup", "field_cash": "Cash pickup",
+                 "cash_deposit": "Cash deposit", "branch_cash": "Cash deposit", "branch": "Cash deposit"}
+
+
+def payment_mode_label(raw) -> str:
+    v = str(raw or "").strip()
+    if not v or v.lower() in ("-", "na", "none", "null", "nan"):
+        return "-"
+    key = v.lower().replace(" ", "_").replace("-", "_")
+    return PAYMENT_MODES.get(key, v.replace("_", " ").capitalize())
+
+
+def payment_mode(per_day: dict) -> str:
+    """Newest connected call that says how the customer will pay; a cash pickup request counts as cash."""
+    for day in sorted(per_day, reverse=True):
+        o = per_day[day]
+        for a in reversed([a for a in (o.attempts or ([o.call] if o.call else [])) if a.connected]):
+            m = payment_mode_label(a.agent_variables.get("payment_mode"))
+            if m != "-":
+                return m
+            if a.disposition == "cash_collection" or (a.flags or {}).get("cash_collection"):
+                return "Cash pickup"
+    return "-"
 
 
 def label(code: Optional[str], bot: Optional[str] = None) -> str:
@@ -215,7 +245,7 @@ def rows(data: EodData) -> list[EodRow]:
                     break
         newest = per_day.get(data.days[0]) if data.days else None
         nc = "" if connected or newest is None else nc_status(_not_connected(newest.attempts))
-        out.append(EodRow(loan, connected, best, cells, ptp, nc))
+        out.append(EodRow(loan, connected, best, cells, ptp, nc, payment_mode(per_day)))
     if old:
         volume = Counter(label(r.best, bot) for r in out)
         na = label(NOT_ANSWERED, bot)
@@ -233,6 +263,15 @@ def request_sheets(bot: str) -> list[str]:
     return [name for name, _, codes, flags in REQUESTS if known & (codes | flags)]
 
 
+def callback_when(av: dict) -> str:
+    """The after-call callback_date (dd-mm-yyyy) and callback_time ("7:00 PM"), joined; "" when not set."""
+    day = str(av.get("callback_date") or "").strip()
+    if day in ("", "-"):
+        return ""
+    time = str(av.get("callback_time") or "").strip()
+    return f"{day} {time}" if time not in ("", "-") else day
+
+
 def requests(data: EodData) -> dict[str, list[list]]:
     """Sheet name -> rows. A request in ANY connected call of the day counts,
     not only the call that decided the Best Code."""
@@ -248,7 +287,8 @@ def requests(data: EodData) -> dict[str, list[list]]:
                 if hit is None:
                     continue
                 av = hit.agent_variables
-                when = av.get("call_back_date") or av.get("cash_collection_date") or av.get("preferred_date")
+                when = callback_when(av) or av.get("call_back_date") or av.get("cash_collection_date") \
+                    or av.get("preferred_date")
                 if not when and hit.ptp_date:
                     when = hit.ptp_date.strftime("%d-%m-%Y")
                 request = label(hit.disposition, data.bot) if hit.disposition in codes else what
@@ -266,7 +306,9 @@ def summary(data: EodData) -> dict:
             "positive": sum(1 for r in conn if r.best in pos),
             "ptp": sum(1 for r in rs if r.ptp_date != "-"),
             "best_codes": dict(Counter(label(r.best, data.bot) for r in conn)),
-            "requests": {k: len(v) for k, v in requests(data).items()}}
+            "requests": {k: len(v) for k, v in requests(data).items()},
+            "payment_modes": dict(Counter(r.payment_mode for r in rs if r.payment_mode != "-"))
+            if config.report_settings(data.bot).get("payment_mode") else {}}
 
 
 def _header_line(data: EodData, rs: list[EodRow], s: dict) -> str:
@@ -306,8 +348,11 @@ def write(data: EodData, path: Path, formulas: Optional[bool] = None) -> Path:
     for day in data.days:
         d = day.strftime("%d-%m-%Y")
         head += [f"Disposition ({d})", f"Summary ({d})", f"Duration (In Seconds) ({d})"]
+    pay = not old and bool(s.get("payment_mode"))
     if not old:
         head.append("PTP Date")
+    if pay:
+        head.append("Payment Mode")
     ws.append(head)
     for c in ws[1]:
         c.fill, c.font, c.alignment = xlsx.HDR_FILL, xlsx.HDR_FONT, xlsx.CENTER_WRAP
@@ -319,14 +364,14 @@ def write(data: EodData, path: Path, formulas: Optional[bool] = None) -> Path:
             emi = int(emi)
         ws.append([L.loan_no, L.name, L.state, L.language, emi, L.due if old else due_iso(L.due, near), L.phone,
                    "Connected" if r.connected else "Not Connected", label(r.best, bot)]
-                  + [getattr(L, e, "") for e in extra] + r.cells + ([] if old else [r.ptp_date]))
+                  + [getattr(L, e, "") for e in extra] + r.cells + ([] if old else [r.ptp_date]) + ([r.payment_mode] if pay else []))
     for i in range(2, ws.max_row + 1):
         ws.cell(i, 5).number_format = "#,##0"
         if old:
             for b in range(len(data.days)):
                 ws.cell(i, first_day_col + 2 + 3 * b).number_format = "0.00"
     widths = [18, 30, 15, 11, 12, 20 if old else 13, 18, 15, 26] + [16] * len(extra) \
-        + [26 if old else 13, 62, 16] * len(data.days) + ([] if old else [13])
+        + [26 if old else 13, 62, 16] * len(data.days) + ([] if old else [13]) + ([16] if pay else [])
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "B2"

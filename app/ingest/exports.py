@@ -28,7 +28,7 @@ from app.validation.common import is_blank, norm_phone, read_table
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 AV = "agent_variables."
 FLAG_NAMES = ("cash_collection", "waiver_requested", "waiver_offer_accepted", "legal_warning_given",
-              "field_visit_warning_given", "death_case", "human_callback")
+              "field_visit_warning_given", "death_case", "human_callback", "cash_deposit_help")
 UNANALYSED_SHARE = 0.20      # warn when more than this share looks unanalysed
 UNANALYSED_MIN_SECONDS = 20  # shorter calls often end before anything is said: no summary is normal
 SETTLE_MINUTES = 15          # PLAN.md 0.5: never pull within 15 minutes of the campaign ending
@@ -131,7 +131,17 @@ def parse_frame(df: pd.DataFrame, call_date: Optional[dt.date] = None,
     df = df.astype(object).where(~df.isna(), None)
     calls: list[CallRecord] = []
     bad_loan = 0
+    seen: set[str] = set()
+    dupes = 0
     for r in df.to_dict("records"):
+        iid = str(r.get("interaction_id") or "").strip()
+        if iid.upper() == "NO_INTERACTION_ID":   # placeholder on every failed attempt: not a real id
+            iid = ""
+        if iid and iid in seen:            # the platform sometimes lists one call twice
+            dupes += 1
+            continue
+        if iid:
+            seen.add(iid)
         av = {k[len(AV):]: v for k, v in r.items() if k.startswith(AV) and not is_blank(v)}
         loan_no = str(av.get("loan_account_number") or "").strip()
         if not loan_no:
@@ -161,6 +171,8 @@ def parse_frame(df: pd.DataFrame, call_date: Optional[dt.date] = None,
 
     if bad_loan:
         warnings.append(f"{bad_loan} rows have no loan_account_number and were skipped")
+    if dupes:
+        warnings.append(f"{dupes} rows repeated an interaction_id and were counted once")
     app_ids = {c.app_id for c in calls}
     campaigns = {c.campaign_id for c in calls}
     if call_date:

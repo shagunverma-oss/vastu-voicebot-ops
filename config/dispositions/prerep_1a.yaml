@@ -7,9 +7,15 @@ priority:
 - abused
 - wrong_phone_number
 - paid_after_bounce
+- cash_collection
 - will_pay_now
+- already_maintain_balance
+- will_maintain_balance
+- ptp_before_representation
+- ptp_after_representation
 - future_ptp
 - bounce_reason_dispute
+- will_not_maintain_balance
 - will_not_pay
 - non_committal
 - loan_closed
@@ -23,10 +29,19 @@ priority:
 - na
 positive:
 - paid_after_bounce
+- cash_collection
 - will_pay_now
+- already_maintain_balance
+- will_maintain_balance
+- ptp_before_representation
+- ptp_after_representation
 - future_ptp
 flags:
 - ptp_date
+- cash_collection
+- cash_deposit_help
 followups:
+  cash_collection: field_pickup
+  cash_deposit_help: callback
   death_case: dnc
   human_callback: callback

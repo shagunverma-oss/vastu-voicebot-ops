@@ -1,16 +1,17 @@
 bot: dpd_overdue
-note: Priority order, highest first. Best call per loan per day wins; ties go to the latest call.
+note: Priority order, highest first. On the thank-you call (presentation cleared) a payment promise beats cycle_cleared_thanked. Best call per loan per day wins; ties go to the latest call.
 best_of_day: priority
 priority:
 - death_case
 - medical_issue
 - abused
 - wrong_phone_number
+- already_paid
 - paid_after_bounce
-- cycle_cleared_thanked
 - cash_collection
 - will_pay_now
 - future_ptp
+- cycle_cleared_thanked
 - bounce_reason_dispute
 - will_not_pay
 - non_committal
@@ -24,6 +25,7 @@ priority:
 - no_response
 - na
 positive:
+- already_paid
 - paid_after_bounce
 - cycle_cleared_thanked
 - cash_collection
@@ -34,7 +36,9 @@ flags:
 - cash_collection
 - legal_warning_given
 - field_visit_warning_given
+- cash_deposit_help
 followups:
+  cash_deposit_help: callback
   cash_collection: field_pickup
   death_case: dnc
   human_callback: callback

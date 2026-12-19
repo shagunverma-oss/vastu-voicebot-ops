@@ -87,3 +87,13 @@ def test_calendar_bots_exist():
     used = {w["bot"] for w in cal["dpd_flow"]} | {cal[k]["bot"] for k in
                                                   ("predue", "overdue_predue", "charges", "ptp_followup")}
     assert used <= keys and set(cal["priority"]) == keys
+
+
+def test_predue_bots_know_balance_and_cash_codes():
+    # Codes the pre-due test agents send (16 Dec 2026 test calls)
+    for bot in ("predue", "dpd_prebounce"):
+        d = config.dispositions(bot)
+        for code in ("will_maintain_balance", "already_maintain_balance", "will_not_maintain_balance",
+                     "cash_collection", "already_paid"):
+            assert code in d["priority"], (bot, code)
+        assert d["followups"]["cash_collection"] == "field_pickup"

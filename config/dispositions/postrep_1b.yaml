@@ -30,7 +30,9 @@ positive:
 flags:
 - ptp_date
 - cash_collection
+- cash_deposit_help
 followups:
+  cash_deposit_help: callback
   cash_collection: field_pickup
   death_case: dnc
   human_callback: callback

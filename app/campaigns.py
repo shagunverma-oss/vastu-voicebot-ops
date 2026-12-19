@@ -52,7 +52,7 @@ def agent(bot: str, app_id: str) -> dict:
     return next((a for a in agents(bot) if a["app_id"] == app_id), {})
 
 
-def default_call_date(now: Optional[dt.datetime] = None, end_time: str = "18:00") -> dt.date:
+def default_call_date(now: Optional[dt.datetime] = None, end_time: str = "19:00") -> dt.date:
     """Today, or tomorrow once today's calling hours are nearly over."""
     now = now or now_ist()
     close = dt.datetime.combine(now.date(), dt.time.fromisoformat(end_time))
@@ -182,8 +182,8 @@ class CampaignSettings:
         if not 0.5 <= self.calls_per_second <= 5:
             raise runs.PlainError("Calls per second can be from 0.5 to 5.")
         a, b = hm(self.start_time), hm(self.end_time)
-        if a < dt.time(9) or b > dt.time(21) or a >= b:
-            raise runs.PlainError("Calling hours must be between 09:00 and 21:00, and start before they end.")
+        if a < dt.time(8) or b > dt.time(19) or a >= b:   # RBI: 8 am to 7 pm
+            raise runs.PlainError("Calling hours must be between 08:00 and 19:00 (RBI rule), and start before they end.")
 
     def retry_config(self) -> dict:
         errors = {"provider_error": {"enabled": True, "max_retries": 3, "retry_interval_minutes": 5},
@@ -321,7 +321,7 @@ def launch(s: Session, source: m.StoredFile, ready: pd.DataFrame, bot: str, call
     c = m.CampaignRun(bot=bot, call_date=call_date, mode=r.mode, source_file_id=source.id, cohort_file_id=cf.id,
                    customers=len(cohort), app_id=r.app_id, app_version=int(r.version), settings=asdict(st),
                    name=cname, status="starting", start_at=start, end_at=close_hour,
-                   created_by=user, message="Setting up the campaign...")
+                   created_at=now, created_by=user, message="Setting up the campaign...")  # IST, like start/end
     s.add(c)
     s.flush()
     audit(s, user, "operator", "campaign_start_pressed", campaign=c.id, bot=bot, mode=r.mode, customers=len(cohort),

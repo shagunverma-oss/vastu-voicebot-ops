@@ -26,8 +26,12 @@ priority:
 - no_response
 - na
 positive: [already_paid, will_pay_now, cash_collection, future_ptp]
-flags: [ptp_date, cash_collection]
+flags:
+- ptp_date
+- cash_collection
+- cash_deposit_help
 followups:
+  cash_deposit_help: callback
   cash_collection: field_pickup
   death_case: dnc
   human_callback: callback

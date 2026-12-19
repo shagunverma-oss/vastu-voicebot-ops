@@ -10,6 +10,8 @@ priority:
 - will_pay_now
 - future_ptp
 - waiver_requested
+- charges_disputed
+- charges_acknowledged
 - bounce_reason_dispute
 - will_not_pay
 - non_committal
@@ -23,6 +25,7 @@ priority:
 - no_response
 - na
 positive:
+- charges_acknowledged
 - paid_after_bounce
 - will_pay_now
 - future_ptp
@@ -30,7 +33,11 @@ flags:
 - ptp_date
 - waiver_requested
 - waiver_offer_accepted
+- cash_collection
+- cash_deposit_help
 followups:
+  cash_collection: field_pickup
+  cash_deposit_help: callback
   waiver_requested: waiver_request
   death_case: dnc
   human_callback: callback

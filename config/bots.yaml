@@ -27,6 +27,7 @@ bots:
     nudge_ids: [1, 2, 9, 10, 11, 12, 20]
     retries: 0                 # hard rule: pre-due 0 retries, nearest cohort only
     active: true
+    report: {payment_mode: true}
 
   prerep_1a:
     name: Risk-X A (before re-presentation)             # plain name shown on the dashboard
@@ -37,8 +38,9 @@ bots:
     cohort_config: prerep_1a.json
     extra_required: [representation_date]
     nudge_ids: [3, 9, 10, 11, 12, 20]
-    retries: null              # not set yet
+    retries: 2                  # default: 2 retries, 120 min apart (18 Dec 2026)
     active: true
+    report: {payment_mode: true}
 
   postrep_1b:
     name: Risk-X B (after re-presentation)             # plain name shown on the dashboard
@@ -49,8 +51,9 @@ bots:
     cohort_config: postrep_1b.json
     extra_required: [representation_date]
     nudge_ids: [4, 5, 9, 10, 11, 12, 20]
-    retries: null
+    retries: 2                  # default: 2 retries, 120 min apart (18 Dec 2026)
     active: true
+    report: {payment_mode: true}
 
   charges_1c:
     name: Risk-X C (charges)             # plain name shown on the dashboard
@@ -61,8 +64,9 @@ bots:
     cohort_config: charges_1c.json
     extra_required: [representation_date, total_charges, waiver_amount]
     nudge_ids: [6, 7, 8, 11, 12, 20]
-    retries: null
+    retries: 2                  # default: 2 retries, 120 min apart (18 Dec 2026)
     active: true
+    report: {payment_mode: true}
 
   dpd_prebounce:
     name: Overdue customers (before presentation)             # plain name shown on the dashboard
@@ -74,8 +78,9 @@ bots:
     extra_required: [segment, overdue_emis, total_overdue]
     # Here Due_date carries the cycle PRESENTATION date.
     nudge_ids: [9, 11, 12, 13, 17, 20]
-    retries: null
+    retries: 2                  # default: 2 retries, 120 min apart (18 Dec 2026)
     active: true
+    report: {payment_mode: true}
 
   dpd_overdue:
     name: Legal, field visit and overdue reminders             # plain name shown on the dashboard
@@ -87,9 +92,9 @@ bots:
     extra_required: [segment, cycle_status, overdue_emis, total_overdue,
                      total_charges, message_stage]
     nudge_ids: [5, 9, 10, 11, 12, 14, 15, 16, 18, 19, 20]
-    retries: null
+    retries: 2                  # default: 2 retries, 120 min apart (18 Dec 2026)
     active: true
-    report: {extra_columns: [segment, message_stage]}
+    report: {extra_columns: [segment, message_stage], payment_mode: true}
 
   ptp_followup:
     name: Promise follow-up             # plain name shown on the dashboard
@@ -100,8 +105,9 @@ bots:
     cohort_config: ptp_followup.json
     extra_required: [existing_ptp_date, ptp_type, push_ask]
     nudge_ids: [9, 10, 11, 12, 20]
-    retries: null
+    retries: 2                  # default: 2 retries, 120 min apart (18 Dec 2026)
     active: true
+    report: {payment_mode: true}
 
 # Read-only bots: their exports can be ingested for reports and regression
 # tests, but they never get uploads and no action is ever taken on them.

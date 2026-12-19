@@ -11,3 +11,12 @@ human_callback: Human Callback
 call_back: Call Back
 paid_after_bounce: Paid After Bounce
 will_pay_now: Will Pay Now
+will_maintain_balance: Will Maintain Balance
+will_not_maintain_balance: Will Not Maintain Balance
+already_paid: Already Paid
+cash_collection: Cash Pickup Requested
+ptp_before_representation: PTP Before Re-presentation
+ptp_after_representation: PTP After Re-presentation
+charges_acknowledged: Charges Acknowledged
+charges_disputed: Charges Disputed
+waiver_requested: Waiver Requested

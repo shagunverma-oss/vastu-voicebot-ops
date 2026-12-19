@@ -57,6 +57,10 @@
  <div class="stat"><b>{{ "{:,}".format(s.ptp) }}</b><span>Promised to pay (PTP)</span></div>
  {% for name, n in highlights %}<div class="stat"><b>{{ "{:,}".format(n) }}</b><span>{{ name }}</span></div>{% endfor %}
  {% for name, n in s.requests.items() %}<div class="stat"><b>{{ "{:,}".format(n) }}</b><span>{{ name }}</span></div>{% endfor %}
+ {% if s.payment_modes %}
+ <details style="margin-top:8px"><summary>How customers said they will pay</summary>
+  <table style="max-width:480px;margin-top:8px">{% for name, n in s.payment_modes.items() %}<tr><td>{{ name }}</td><td>{{ "{:,}".format(n) }}</td></tr>{% endfor %}</table>
+ </details>{% endif %}
  {% if s.best_codes %}
  <details style="margin-top:8px"><summary>All results for connected customers</summary>
   <table style="max-width:480px;margin-top:8px">{% for name, n in best_codes %}<tr><td>{{ name }}</td><td>{{ "{:,}".format(n) }}</td></tr>{% endfor %}</table>

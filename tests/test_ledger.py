@@ -123,3 +123,35 @@ def test_r5_requests_and_death_land_in_the_right_place(s):
     assert kinds == [("A1", "field_pickup"), ("A2", "callback"), ("C1", "waiver_request")]
     for bot in ("predue", "dpd_overdue", "legacy_bucketx"):
         assert list(store.skip_reasons(s, bot, day + dt.timedelta(days=1), ["A3"])) == ["A3"]
+
+
+def test_payment_mode_and_cash_deposit_help(s, tmp_path):
+    """18 Dec 2026 feedback: the report says how each customer will pay, and cash-deposit
+    help requests get their own sheet and a callback follow-up, on every new bot."""
+    import dataclasses
+    import openpyxl
+    day = dt.date(2027, 1, 20)
+    upi = dataclasses.replace(call("A1", day, "future_ptp", ptp=dt.date(2027, 1, 22)),
+                              agent_variables={"payment_mode": "UPI"})
+    dep = dataclasses.replace(call("A2", day, "future_ptp", ptp=dt.date(2027, 1, 23),
+                                   flags={"cash_deposit_help": True}),
+                              agent_variables={"payment_mode": "cash_deposit"})
+    pick = call("A3", day, "cash_collection", flags={"cash_collection": True})
+    data = eod.assemble("dpd_prebounce", {day: call_list("dpd_prebounce", ["A1", "A2", "A3", "A4"])},
+                        {day: [upi, dep, pick]})
+    assert {r.loan.loan_no: r.payment_mode for r in eod.rows(data)} == {
+        "A1": "UPI", "A2": "Cash deposit", "A3": "Cash pickup", "A4": "-"}
+    assert [r[1] for r in eod.requests(data)["Cash Deposit Help"]] == ["A2"]
+    assert eod.summary(data)["payment_modes"] == {"UPI": 1, "Cash deposit": 1, "Cash pickup": 1}
+    ws = openpyxl.load_workbook(eod.write(data, tmp_path / "r.xlsx", formulas=False))["Final Loan-wise Sheet"]
+    head = [c.value for c in ws[1]]
+    assert head[-2:] == ["PTP Date", "Payment Mode"]
+    store.record(s, data)
+    assert sorted((f.loan_no, f.kind) for f in s.scalars(select(m.Followup))) == [
+        ("A2", "callback"), ("A3", "field_pickup")]
+    for bot in ("predue", "prerep_1a", "postrep_1b", "charges_1c", "dpd_prebounce", "dpd_overdue", "ptp_followup"):
+        assert "Cash Deposit Help" in eod.request_sheets(bot) and "Field Collection Requests" in eod.request_sheets(bot)
+        assert config.report_settings(bot).get("payment_mode") is True
+    # The Bucket X report layout sent to Vastu is unchanged.
+    assert not config.report_settings("legacy_bucketx").get("payment_mode")
+    assert "Cash Deposit Help" not in eod.request_sheets("legacy_bucketx")

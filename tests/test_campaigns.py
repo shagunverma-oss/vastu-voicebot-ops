@@ -55,7 +55,7 @@ def test_guess_from_columns_and_dates_only():
 
 def test_settings_defaults_and_limits():
     st = cp.CampaignSettings.defaults("legacy_bucketx")
-    assert (st.retries, st.retry_gap_minutes, st.start_time, st.end_time) == (2, 120, "09:00", "18:00")
+    assert (st.retries, st.retry_gap_minutes, st.start_time, st.end_time) == (2, 120, "08:00", "19:00")
     rc = st.retry_config()
     assert rc["max_retries"] == 2 and rc["retry_interval_minutes"] == [120, 120] and rc["retry_on"]["no_answer"]["enabled"]
     assert cp.CampaignSettings.defaults("legacy_predue").retry_config()["max_retries"] == 0
@@ -117,7 +117,7 @@ def test_live_agent_in_test_mode_still_calls_only_the_team(db, ready_to_test):
 
 def test_default_call_date():
     assert cp.default_call_date(dt.datetime(2026, 12, 13, 10, 0)) == dt.date(2026, 12, 13)
-    assert cp.default_call_date(dt.datetime(2026, 12, 13, 17, 45)) == dt.date(2026, 12, 14)
+    assert cp.default_call_date(dt.datetime(2026, 12, 13, 18, 45)) == dt.date(2026, 12, 14)
 
 
 def test_team_numbers_cleaned(monkeypatch):
@@ -201,7 +201,7 @@ def test_test_campaign_calls_only_team_numbers(db, ready_to_test):
     assert body["app_config"]["app_id"] == "Bucket-X-Test-0001" and body["app_config"]["app_version"] == 2
     assert body["name"].startswith("TEST Vastu Bucket X 13 Dec")
     assert body["start_timestamp"] == "2026-12-13T04:35:00Z"           # 10:05 IST
-    assert body["end_timestamp"] == "2026-12-13T12:30:00Z"             # 18:00 IST
+    assert body["end_timestamp"] == "2026-12-13T13:30:00Z"             # 19:00 IST
     assert body["app_config"]["retry_config"]["retry_interval_minutes"] == [120, 120]
     assert body["app_config"]["connection_configs"][0]["phone_numbers"] == ["+918047169593"]
     sent = pd.read_csv(__import__("io").StringIO(fake.cohort_csv), dtype=str)
@@ -230,7 +230,7 @@ def test_too_late_or_past_date_refused(db, ready_to_test):
     st = cp.CampaignSettings.defaults("legacy_bucketx")
     with pytest.raises(cp.runs.PlainError, match="too late"):
         cp.launch(db, src, ready, "legacy_bucketx", dt.date(2026, 12, 13), st, "op", True,
-                  writer=writer(fake), now=dt.datetime(2026, 12, 13, 17, 50))
+                  writer=writer(fake), now=dt.datetime(2026, 12, 13, 18, 50))
     with pytest.raises(cp.runs.PlainError, match="passed"):
         cp.launch(db, src, ready, "legacy_bucketx", dt.date(2026, 12, 12), st, "op", True, writer=writer(fake), now=NOW)
     assert not fake.seen
@@ -241,7 +241,7 @@ def test_tomorrow_starts_at_opening_time(db, ready_to_test):
     fake = FakeSarvam()
     cp.launch(db, src, ready, "legacy_bucketx", dt.date(2026, 12, 14), cp.CampaignSettings.defaults("legacy_bucketx"),
               "op", True, writer=writer(fake), now=dt.datetime(2026, 12, 13, 20, 0))
-    assert json.loads(fake.calls("POST", "/campaigns")[0].content)["start_timestamp"] == "2026-12-14T03:30:00Z"
+    assert json.loads(fake.calls("POST", "/campaigns")[0].content)["start_timestamp"] == "2026-12-14T02:30:00Z"
 
 
 def test_rejected_rows_cancel_the_campaign(db, ready_to_test):
@@ -325,6 +325,14 @@ def test_report_now_skips_the_wait_once_calls_are_over(db, ready_to_test):
         cp.report_now(db, c, reader, writer(fake), now=NOW + dt.timedelta(minutes=12))
 
 
+def test_created_time_is_ist_like_the_other_times(db, ready_to_test):
+    src, ready = _ready(db)
+    c = cp.launch(db, src, ready, "legacy_bucketx", dt.date(2026, 12, 13), cp.CampaignSettings.defaults("legacy_bucketx"),
+                  "op", True, writer=writer(FakeSarvam()), now=NOW, sleep=lambda s: None)
+    db.flush(); db.refresh(c)
+    assert c.created_at == NOW                     # not the database clock (UTC in Docker)
+
+
 def test_report_now_while_finishing_needs_no_platform_check(db, ready_to_test):
     src, ready = _ready(db)
     fake = FakeSarvam()
@@ -360,7 +368,7 @@ def test_home_flow_end_to_end(client, tmp_path, monkeypatch, ready_to_test):  # 
     assert r.status_code == 200 and "Picked: <b>Bucket X Test &middot; v2</b>" in t and "already due" in t
     assert "Is this the right agent?" in t and "8 customers ready to call" in t and "TEST campaign" in t
     assert "Configuration" in t and "2 retries · every 120/120 min" in t and "+918047169593" in t
-    assert "09:00&ndash;18:00 &middot; Every day" in t and "Sarvam" not in t
+    assert "08:00&ndash;19:00 &middot; Every day" in t and "Sarvam" not in t
     assert "CUSTOMER A" in t and "...0001" in t
     page = str(r.url)
     assert "date=2026-12-13" in page                                   # no date asked: today

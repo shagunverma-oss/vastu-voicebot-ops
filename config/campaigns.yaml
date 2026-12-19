@@ -34,14 +34,14 @@ call_types:
       - {name: Bucket X Calling, app_id: Bucket-X-Ca-b004ee39-b703, version: 1, live: true}
     live_signed_off: false
     defaults: {retries: 2, retry_gap_minutes: 120, retry_short_calls: false, short_call_seconds: 30,
-               start_time: "09:00", end_time: "18:00", calls_per_second: 2}
+               start_time: "08:00", end_time: "19:00", calls_per_second: 2}
   legacy_predue:
     agents:
       - {name: Updated Testing Pre-Due Voice-Bot, app_id: Updated-Tes-8a41e181-dc51, version: 17, live: true}
       - {name: Pre-Due Calling - 5th Dec Test, app_id: Pre-Due-Cal-dd4693fe-5c83, version: null, live: false}
     live_signed_off: false
     defaults: {retries: 0, retry_gap_minutes: 120, retry_short_calls: false, short_call_seconds: 30,
-               start_time: "09:00", end_time: "18:00", calls_per_second: 2}
+               start_time: "08:00", end_time: "19:00", calls_per_second: 2}
 
 # How the dashboard guesses the call type from a raw file.
 detect:
